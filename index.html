@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>SVG - Smart Volume Control</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+    <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <style>
+        body { background-color: #0F111A; color: white; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+        .glass-panel { background: rgba(255, 255, 255, 0.03); border: 1px solid rgba(255, 255, 255, 0.05); }
+        .glow-blue { box-shadow: 0 0 20px rgba(59, 130, 246, 0.5); }
+        .text-gradient { background: linear-gradient(to right, #60A5FA, #93C5FD); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+        
+        /* Custom Toggle Switch CSS */
+        .toggle-checkbox:checked { right: 0; border-color: #3B82F6; }
+        .toggle-checkbox:checked + .toggle-label { background-color: #3B82F6; }
+        .toggle-checkbox { right: 4px; z-index: 1; border-color: #e2e8f0; transition: all 0.3s; }
+        .toggle-label { width: 3rem; height: 1.5rem; background-color: #4B5563; border-radius: 9999px; transition: all 0.3s; }
+    </style>
+</head>
+<body class="h-screen overflow-hidden flex justify-center text-gray-100">
+
+<div id="root" class="w-full max-w-md h-full relative flex flex-col"></div>
+
+<script type="text/babel">
+    const { useState, useEffect } = React;
+
+    function App() {
+        const [activeTab, setActiveTab] = useState('tracking'); // 'tracking', 'location', 'settings'
+        const [volume, setVolume] = useState(20);
+        const [radius, setRadius] = useState(300);
+        const [officeEnabled, setOfficeEnabled] = useState(true);
+        const [homeEnabled, setHomeEnabled] = useState(false);
+        const [autoSleep, setAutoSleep] = useState(true);
+        const [silentConnect, setSilentConnect] = useState(false);
+
+        // --- Core GPS Functionality (Web Mock for Pinning) ---
+        const handlePinLocation = (type) => {
+            if (navigator.geolocation) {
+                navigator.geolocation.getCurrentPosition(
+                    (position) => {
+                        alert(`Successfully pinned ${type} coordinates:\nLat: ${position.coords.latitude}\nLng: ${position.coords.longitude}`);
+                    },
+                    (error) => alert("Please allow location permissions to pin this spot.")
+                );
+            } else {
+                alert("Geolocation is not supported by this browser.");
+            }
+        };
+
+        // --- Core Siri Shortcut Payload ---
+        const copyShortcutCode = () => {
+            const payload = {
+                app: "SVG_Smart_Volume",
+                officeVol: volume,
+                radius: radius,
+                autoSleep: autoSleep
+            };
+            navigator.clipboard.writeText(JSON.stringify(payload, null, 2));
+            alert("Shortcut code copied! You can now paste this into the iOS Shortcuts app.");
+        };
+
+        const TopLogo = () => (
+            <div class="text-center mt-12 mb-6">
+                <h1 class="text-6xl font-black text-gradient tracking-tighter">SVG</h1>
+                <p class="text-xs tracking-widest text-gray-400 mt-1">SMART VOLUME <span class="text-orange-500 font-bold">CONTROL</span></p>
+            </div>
+        );
+
+        return (
+            <div class="flex-1 flex flex-col h-full">
+                <TopLogo />
+
+                {/* --- MAIN DASHBOARD (Tracking View) --- */}
+                {activeTab === 'tracking' && (
+                    <div class="flex-1 px-6 overflow-y-auto pb-24">
+                        {/* Master Slider Panel */}
+                        <div class="glass-panel rounded-3xl p-6 mb-4 relative overflow-hidden">
+                            <div class="absolute top-0 left-0 w-full h-1 bg-blue-500"></div>
+                            <div class="flex justify-between items-center mb-4">
+                                <div>
+                                    <h2 class="text-lg font-bold">GPS Tracking</h2>
+                                    <p class="text-xs text-gray-400 uppercase tracking-wider">Near Office • {volume}% Volume</p>
+                                </div>
+                                <span class="bg-blue-500/20 text-blue-400 text-xs px-3 py-1 rounded-full font-bold">ACTIVE</span>
+                            </div>
+                            <input type="range" min="0" max="100" value={volume} onChange={(e) => setVolume(e.target.value)} class="w-full h-2 bg-gray-700 rounded-lg appearance-none cursor-pointer mt-4 mb-2" />
+                            <div class="flex justify-between text-xs text-blue-400 font-bold">
+                                <span>SILENT</span>
+                                <span>{volume}%</span>
+                            </div>
+                        </div>
+
+                        {/* Location Toggles */}
+                        <div class="flex gap-4 mb-4">
+                            <div class="glass-panel flex-1 rounded-3xl p-5 flex flex-col items-center">
+                                <div class="text-blue-400 mb-2">🏢</div>
+                                <h3 class="font-bold">Office</h3>
+                                <p class="text-xs text-gray-400 mb-4">{officeEnabled ? 'Tracking Enabled' : 'Disabled'}</p>
+                                <div class="relative inline-block w-12 mr-2 align-middle select-none transition duration-200 ease-in">
+                                    <input type="checkbox" checked={officeEnabled} onChange={() => setOfficeEnabled(!officeEnabled)} class="toggle-checkbox absolute block w-6 h-6 rounded-full bg-white border-4 appearance-none cursor-pointer"/>
+                                    <label class="toggle-label block overflow-hidden h-6 rounded-full bg-gray-300 cursor-pointer"></label>
+                                </div>
+                            </div>
+                            <div class="glass-panel flex-1 rounded-3xl p-5 flex flex-col items-center">
+                                <div class="text-orange-400 mb-2">🏠</div>
+                                <h3 class="font-bold">Home</h3>
+                                <p class="text-xs text-gray-400 mb-4">{homeEnabled ? 'Tracking Enabled' : 'Disabled'}</p>
+                                <div class="relative inline-block w-12 mr-2 align-middle select-none transition duration-200 ease-in">
+                                    <input type="checkbox" checked={homeEnabled} onChange={() => setHomeEnabled(!homeEnabled)} class="toggle-checkbox absolute block w-6 h-6 rounded-full bg-white border-4 appearance-none cursor-pointer"/>
+                                    <label class="toggle-label block overflow-hidden h-6 rounded-full bg-gray-300 cursor-pointer"></label>
+                                </div>
+                            </div>
+                        </div>
+
+                        {/* Status Banner */}
+                        <div class="glass-panel rounded-2xl p-4 flex items-center gap-3">
+                            <div class="bg-green-500/20 text-green-400 p-2 rounded-full">✓</div>
+                            <p class="text-xs text-gray-400">System is running correctly. Volume will adjust automatically when you enter designated zones.</p>
+                        </div>
+                    </div>
+                )}
+
+                {/* --- LOCATION SETUP VIEW --- */}
+                {activeTab === 'location' && (
+                    <div class="flex-1 px-6 overflow-y-auto pb-24">
+                        <div class="flex items-center gap-4 mb-6">
+                            <button onClick={() => setActiveTab('tracking')} class="bg-gray-800 p-2 rounded-xl">{"<"}</button>
+                            <h2 class="text-xl font-bold">Location Setup</h2>
+                        </div>
+
+                        <div class="glass-panel rounded-3xl p-5 mb-4 border border-orange-500/30">
+                            <div class="flex justify-between items-center mb-4">
+                                <div class="flex items-center gap-3">
+                                    <div class="text-orange-400 text-2xl">🏠</div>
+                                    <div>
+                                        <h3 class="font-bold">Home Base</h3>
+                                        <p class="text-xs text-gray-400">Currently: Not Set</p>
+                                    </div>
+                                </div>
+                                <button onClick={() => handlePinLocation('Home')} class="bg-orange-500 text-white text-xs font-bold px-4 py-2 rounded-full">PIN</button>
+                            </div>
+                            <input type="text" placeholder="Enter street address..." class="w-full bg-gray-800/50 rounded-xl p-4 text-sm outline-none focus:ring-1 focus:ring-orange-500" />
+                        </div>
+
+                        <div class="glass-panel rounded-3xl p-5 mb-6 border border-blue-500/30">
+                            <div class="flex justify-between items-center mb-4">
+                                <div class="flex items-center gap-3">
+                                    <div class="text-blue-400 text-2xl">🏢</div>
+                                    <div>
+                                        <h3 class="font-bold">Work Office</h3>
+                                        <p class="text-xs text-gray-400">Currently: Not Set</p>
+                                    </div>
+                                </div>
+                                <button onClick={() => handlePinLocation('Office')} class="bg-blue-500 text-white text-xs font-bold px-4 py-2 rounded-full">PIN</button>
+                            </div>
+                            <input type="text" placeholder="Enter office address..." class="w-full bg-gray-800/50 rounded-xl p-4 text-sm outline-none focus:ring-1 focus:ring-blue-500" />
+                        </div>
+
+                        <button onClick={() => setActiveTab('tracking')} class="w-full bg-gray-800 hover:bg-gray-700 text-white font-bold py-4 rounded-2xl transition">Confirm Changes</button>
+                    </div>
+                )}
+
+                {/* --- ADVANCED SETTINGS VIEW --- */}
+                {activeTab === 'settings' && (
+                    <div class="flex-1 px-6 overflow-y-auto pb-24">
+                        <div class="flex items-center justify-between mb-6">
+                            <h2 class="text-xl font-bold">Advanced Settings</h2>
+                            <button onClick={() => setActiveTab('tracking')} class="text-gray-400 text-xl">×</button>
+                        </div>
+
+                        <div class="glass-panel rounded-3xl p-5 mb-4">
+                            <h3 class="font-bold mb-1">Shortcut Setup</h3>
+                            <p class="text-xs text-gray-400 mb-4">Copy this code to use the app in Siri Shortcuts.</p>
+                            <button onClick={copyShortcutCode} class="w-full bg-blue-500 hover:bg-blue-400 text-white font-bold py-3 rounded-2xl transition">{"<>"} Copy Code for Shortcut</button>
+                        </div>
+
+                        <div class="glass-panel rounded-3xl p-5 mb-4">
+                            <div class="flex justify-between items-center mb-4">
+                                <h3 class="text-xs font-bold tracking-widest text-gray-400">TRIGGER RADIUS</h3>
+                                <span class="text-blue-400 font-bold text-sm">{radius}m</span>
+                            </div>
+                            <input type="range" min="50" max="1000" step="50" value={radius} onChange={(e) => setRadius(e.target.value)} class="w-full h-1 bg-gray-700 rounded-lg appearance-none cursor-pointer mb-2" />
+                            <div class="flex justify-between text-xs text-gray-500">
+                                <span>50m</span><span>500m</span><span>1km</span>
+                            </div>
+
+                            <div class="h-px bg-gray-800 my-5"></div>
+
+                            <div class="flex justify-between items-center mb-5">
+                                <div>
+                                    <h3 class="font-bold">Auto-Sleep Mode</h3>
+                                    <p class="text-xs text-gray-400">Mute all sounds at home after 11 PM</p>
+                                </div>
+                                <div class="relative inline-block w-12 mr-2 align-middle select-none">
+                                    <input type="checkbox" checked={autoSleep} onChange={() => setAutoSleep(!autoSleep)} class="toggle-checkbox absolute block w-6 h-6 rounded-full bg-white border-4 appearance-none cursor-pointer"/>
+                                    <label class="toggle-label block overflow-hidden h-6 rounded-full bg-gray-300 cursor-pointer"></label>
+                                </div>
+                            </div>
+
+                            <div class="flex justify-between items-center">
+                                <div>
+                                    <h3 class="font-bold">Silent on Connect</h3>
+                                    <p class="text-xs text-gray-400">Mute when office Wi-Fi is detected</p>
+                                </div>
+                                <div class="relative inline-block w-12 mr-2 align-middle select-none">
+                                    <input type="checkbox" checked={silentConnect} onChange={() => setSilentConnect(!silentConnect)} class="toggle-checkbox absolute block w-6 h-6 rounded-full bg-white border-4 appearance-none cursor-pointer"/>
+                                    <label class="toggle-label block overflow-hidden h-6 rounded-full bg-gray-300 cursor-pointer"></label>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                )}
+
+                {/* --- BOTTOM NAVIGATION BAR --- */}
+                <div class="absolute bottom-8 left-1/2 transform -translate-x-1/2 w-4/5 max-w-sm glass-panel bg-[#151822] rounded-full flex justify-between items-center px-6 py-3">
+                    <button onClick={() => setActiveTab('location')} class={`p-2 transition ${activeTab === 'location' ? 'text-blue-400' : 'text-gray-500'}`}>
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                    </button>
+                    
+                    <button onClick={() => setActiveTab('tracking')} class="bg-blue-500 p-4 rounded-full -mt-8 glow-blue text-white">
+                        <svg class="w-6 h-6" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M5.05 4.05a7 7 0 119.9 9.9L10 18.9l-4.95-4.95a7 7 0 010-9.9zM10 11a2 2 0 100-4 2 2 0 000 4z" clip-rule="evenodd"></path></svg>
+                    </button>
+
+                    <button onClick={() => setActiveTab('settings')} class={`p-2 transition ${activeTab === 'settings' ? 'text-blue-400' : 'text-gray-500'}`}>
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path></svg>
+                    </button>
+                </div>
+            </div>
+        );
+    }
+
+    const root = ReactDOM.createRoot(document.getElementById('root'));
+    root.render(<App />);
+</script>
+</body>
+</html>
