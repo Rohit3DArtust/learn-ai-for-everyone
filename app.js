@@ -106,6 +106,13 @@
     timerRemainingSec: 25 * 60,
     timerRunning: false,
     timerInterval: null,
+    // PWA / Add Shortcut to Phone state
+    deferredInstallPrompt: null,
+    installModalOpen: false,
+    activeInstallTab: "android",
+    isInstalledStandalone:
+      window.matchMedia?.("(display-mode: standalone)").matches ||
+      window.navigator.standalone === true,
   };
 
   // --------------------------------------------------------------------------
@@ -216,6 +223,18 @@
     drawerPosition: document.getElementById("drawer-position"),
 
     toastContainer: document.getElementById("toast-container"),
+
+    // Install Shortcut (iOS & Android) elements
+    installTriggers: document.querySelectorAll("[data-install-trigger]"),
+    installModalBackdrop: document.getElementById("install-modal-backdrop"),
+    installModal: document.getElementById("install-modal"),
+    installModalClose: document.getElementById("install-modal-close"),
+    installDoneBtn: document.getElementById("install-done-btn"),
+    installCopyUrlBtn: document.getElementById("install-copy-url-btn"),
+    installTabBtns: document.querySelectorAll("[data-install-tab]"),
+    installPanelAndroid: document.getElementById("install-panel-android"),
+    installPanelIos: document.getElementById("install-panel-ios"),
+    installNativePromptBtn: document.getElementById("install-native-prompt-btn"),
   };
 
   // --------------------------------------------------------------------------
@@ -356,6 +375,111 @@
     }
 
     confettiAnimId = requestAnimationFrame(frame);
+  }
+
+  // --------------------------------------------------------------------------
+  // Add Shortcut to Phone (PWA Native Android Prompt + iOS Visual Guide)
+  // --------------------------------------------------------------------------
+  function detectIsIOS() {
+    const ua = navigator.userAgent || "";
+    return (
+      /iPad|iPhone|iPod/.test(ua) ||
+      (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1)
+    );
+  }
+
+  function syncInstallButtonsUI() {
+    els.installTriggers.forEach((btn) => {
+      btn.classList.toggle("is-installed", state.isInstalledStandalone);
+      const compactLabel = btn.querySelector("[data-install-label]");
+      const heroLabel = btn.querySelector("[data-install-hero-label]");
+      if (state.isInstalledStandalone) {
+        if (compactLabel) compactLabel.textContent = "Installed ✓";
+        if (heroLabel) heroLabel.textContent = "Shortcut Installed on Device ✓";
+      } else if (state.deferredInstallPrompt) {
+        if (compactLabel) compactLabel.textContent = "Install App";
+        if (heroLabel) heroLabel.textContent = "Install Shortcut Now (1-Tap)";
+      } else {
+        if (compactLabel) compactLabel.textContent = "Add Shortcut";
+        if (heroLabel) heroLabel.textContent = "Add Shortcut to Your Phone";
+      }
+    });
+
+    if (els.installNativePromptBtn) {
+      els.installNativePromptBtn.classList.toggle("hidden", !state.deferredInstallPrompt);
+    }
+  }
+
+  function setInstallTab(tab) {
+    state.activeInstallTab = tab === "ios" ? "ios" : "android";
+    els.installTabBtns.forEach((btn) => {
+      btn.setAttribute("aria-selected", String(btn.dataset.installTab === state.activeInstallTab));
+    });
+    if (els.installPanelAndroid) {
+      els.installPanelAndroid.classList.toggle("hidden", state.activeInstallTab !== "android");
+    }
+    if (els.installPanelIos) {
+      els.installPanelIos.classList.toggle("hidden", state.activeInstallTab !== "ios");
+    }
+  }
+
+  function openInstallModal(defaultTab) {
+    if (!els.installModal) return;
+    state.installModalOpen = true;
+    setInstallTab(defaultTab || (detectIsIOS() ? "ios" : "android"));
+    els.installModalBackdrop.classList.add("is-open");
+    els.installModalBackdrop.setAttribute("aria-hidden", "false");
+    els.installModal.classList.add("is-open");
+    els.installModal.setAttribute("aria-hidden", "false");
+    document.body.style.overflow = "hidden";
+    setTimeout(() => els.installModalClose?.focus(), 60);
+  }
+
+  function closeInstallModal() {
+    if (!state.installModalOpen || !els.installModal) return;
+    state.installModalOpen = false;
+    els.installModalBackdrop.classList.remove("is-open");
+    els.installModalBackdrop.setAttribute("aria-hidden", "true");
+    els.installModal.classList.remove("is-open");
+    els.installModal.setAttribute("aria-hidden", "true");
+    if (state.activeDrawerTopicId === null) {
+      document.body.style.overflow = "";
+    }
+  }
+
+  async function triggerNativeInstallPrompt() {
+    if (!state.deferredInstallPrompt) return false;
+    const promptEvt = state.deferredInstallPrompt;
+    try {
+      await promptEvt.prompt();
+      const choice = await promptEvt.userChoice;
+      state.deferredInstallPrompt = null;
+      syncInstallButtonsUI();
+      if (choice && choice.outcome === "accepted") {
+        state.isInstalledStandalone = true;
+        closeInstallModal();
+        syncInstallButtonsUI();
+        triggerConfetti(70);
+        showToast("Shortcut added to your Home Screen!", "⚡");
+      }
+      return true;
+    } catch {
+      return false;
+    }
+  }
+
+  async function handleInstallTriggerClick() {
+    if (state.isInstalledStandalone) {
+      showToast("Learn AI shortcut is already installed on your device!", "✓");
+      return;
+    }
+    // If Android Chrome / Edge / Desktop Chrome native prompt is available, launch it directly!
+    if (state.deferredInstallPrompt) {
+      await triggerNativeInstallPrompt();
+      return;
+    }
+    // Otherwise open the visual iOS / Android Add-to-Home-Screen guide modal
+    openInstallModal(detectIsIOS() ? "ios" : "android");
   }
 
   // --------------------------------------------------------------------------
@@ -2540,6 +2664,50 @@
       });
     }
 
+    // PWA Native Install Prompt Capture (Android Chrome / Edge / Samsung Internet / Desktop)
+    window.addEventListener("beforeinstallprompt", (e) => {
+      e.preventDefault();
+      state.deferredInstallPrompt = e;
+      syncInstallButtonsUI();
+    });
+
+    window.addEventListener("appinstalled", () => {
+      state.deferredInstallPrompt = null;
+      state.isInstalledStandalone = true;
+      closeInstallModal();
+      syncInstallButtonsUI();
+      triggerConfetti(70);
+      showToast("Learn AI shortcut added to your Home Screen!", "⚡");
+    });
+
+    els.installTriggers.forEach((btn) => {
+      btn.addEventListener("click", handleInstallTriggerClick);
+    });
+
+    if (els.installModalClose) els.installModalClose.addEventListener("click", closeInstallModal);
+    if (els.installDoneBtn) els.installDoneBtn.addEventListener("click", closeInstallModal);
+    if (els.installModalBackdrop) els.installModalBackdrop.addEventListener("click", closeInstallModal);
+
+    els.installTabBtns.forEach((btn) => {
+      btn.addEventListener("click", () => setInstallTab(btn.dataset.installTab));
+    });
+
+    if (els.installNativePromptBtn) {
+      els.installNativePromptBtn.addEventListener("click", triggerNativeInstallPrompt);
+    }
+
+    if (els.installCopyUrlBtn) {
+      els.installCopyUrlBtn.addEventListener("click", async () => {
+        const url = ROADMAP_CONFIG.liveUrl || window.location.href;
+        try {
+          await navigator.clipboard.writeText(url);
+          showToast("Link copied! Open in Safari or Chrome to add shortcut.", "📋");
+        } catch {
+          showToast(url, "🔗");
+        }
+      });
+    }
+
     // Global Keyboard Shortcuts: "/", "Escape", "← / →", and WCAG Focus Trap inside Drawer
     document.addEventListener("keydown", (e) => {
       const activeTag = document.activeElement?.tagName;
@@ -2576,6 +2744,11 @@
       }
 
       if (e.key === "Escape") {
+        if (state.installModalOpen) {
+          e.preventDefault();
+          closeInstallModal();
+          return;
+        }
         if (!els.timerPopover.classList.contains("hidden")) {
           els.timerPopover.classList.add("hidden");
           els.timerToggleBtn.setAttribute("aria-expanded", "false");
@@ -2626,6 +2799,7 @@
     syncReadingModeUI();
     syncViewSwitcherUI();
     syncTimerUI();
+    syncInstallButtonsUI();
     renderCategoryPills();
     updateDashboardUI();
     renderTopics();

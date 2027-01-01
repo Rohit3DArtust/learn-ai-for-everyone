@@ -4,7 +4,9 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="Learn AI" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <link rel="apple-touch-icon" sizes="192x192" href="./icon-192.png" />
   <meta name="theme-color" content="#080a0f" id="meta-theme-color" />
   <title>Learn AI for Everyone — The Complete AI Roadmap | Curated by Rohit Gupta</title>
   <meta
@@ -206,7 +208,7 @@
   </script>
 
   <!-- Custom Adaptive Multi-Device & Reading Mode Styles -->
-  <link rel="stylesheet" href="./styles.css?v=3" />
+  <link rel="stylesheet" href="./styles.css?v=4" />
 </head>
 <body class="antialiased selection:bg-indigo-500/30 selection:text-current">
   <!-- Keyboard & Screen-Reader Skip Link -->
@@ -293,6 +295,17 @@
           <svg id="icon-moon" class="w-4 h-4 hidden" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" aria-hidden="true">
             <path stroke-linecap="round" stroke-linejoin="round" d="M21.752 15.002A9.718 9.718 0 0118 15.75c-5.385 0-9.75-4.365-9.75-9.75 0-1.33.266-2.597.748-3.752A9.753 9.753 0 003 11.25C3 16.635 7.365 21 12.75 21a9.753 9.753 0 009.002-5.998z" />
           </svg>
+        </button>
+
+        <!-- Compact Header Flash Shortcut Button (iOS & Android) -->
+        <button
+          type="button"
+          data-install-trigger
+          class="flash-shortcut-btn flash-shortcut-compact tactile-press hidden md:inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-semibold cursor-pointer whitespace-nowrap min-h-[36px]"
+          title="Add Learn AI shortcut to your Phone or Desktop"
+        >
+          <span aria-hidden="true">⚡</span>
+          <span data-install-label>Add Shortcut</span>
         </button>
 
         <!-- Connect with Rohit Gupta Button -->
@@ -386,6 +399,22 @@
         Your active AI learning studio: 32 curated free courses paired with guided study tracks,
         concept checklists, hands-on mini-projects, quick quizzes, and local study notes.
       </p>
+
+      <!-- Flashy Add-to-Phone Shortcut CTA (Works on both iOS & Android) -->
+      <div class="mt-5 flex flex-wrap items-center justify-center gap-2.5">
+        <button
+          id="hero-install-shortcut-btn"
+          type="button"
+          data-install-trigger
+          class="flash-shortcut-btn tactile-press inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-full text-xs sm:text-sm font-bold cursor-pointer"
+        >
+          <span class="text-base leading-none" aria-hidden="true">⚡</span>
+          <span data-install-hero-label>Add Shortcut to Your Phone</span>
+          <span class="px-2 py-0.5 rounded-full text-[10px] font-mono-code bg-white/15 border border-white/25">
+            iOS &amp; Android
+          </span>
+        </button>
+      </div>
     </section>
 
     <!-- ====================================================================
@@ -1167,11 +1196,152 @@
     </div>
   </div>
 
+  <!-- ======================================================================
+       ADD TO PHONE SHORTCUT MODAL (100% Working Guide for iOS & Android)
+       ====================================================================== -->
+  <div
+    id="install-modal-backdrop"
+    class="install-backdrop fixed inset-0 z-50"
+    aria-hidden="true"
+  ></div>
+
+  <div
+    id="install-modal"
+    class="install-modal fixed z-50 w-full max-w-md rounded-3xl p-5 sm:p-6"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="install-modal-title"
+    aria-hidden="true"
+  >
+    <div class="flex items-start justify-between gap-3 mb-4">
+      <div class="flex items-center gap-3">
+        <img
+          src="./icon-192.png"
+          alt="Learn AI App Icon"
+          width="48"
+          height="48"
+          class="w-12 h-12 rounded-2xl border border-theme-strong shadow-md shrink-0"
+        />
+        <div>
+          <h2 id="install-modal-title" class="font-display font-extrabold text-lg text-theme-primary leading-tight">
+            Add Shortcut to Phone
+          </h2>
+          <p class="text-xs text-theme-muted mt-0.5">
+            1-tap access like a native app — works offline too!
+          </p>
+        </div>
+      </div>
+
+      <button
+        id="install-modal-close"
+        type="button"
+        class="tactile-press w-9 h-9 rounded-xl inline-flex items-center justify-center border border-theme-strong bg-theme-subtle text-theme-secondary hover:text-theme-primary cursor-pointer shrink-0"
+        aria-label="Close install shortcut dialog"
+      >
+        ✕
+      </button>
+    </div>
+
+    <!-- Platform Switcher Tabs: Android vs iOS (iPhone / iPad) -->
+    <div class="grid grid-cols-2 gap-1.5 p-1 rounded-xl bg-theme-subtle border border-theme mb-4" role="tablist" aria-label="Choose your phone type">
+      <button
+        type="button"
+        role="tab"
+        data-install-tab="android"
+        aria-selected="true"
+        class="install-tab-btn py-2 rounded-lg text-xs sm:text-sm font-semibold transition cursor-pointer"
+      >
+        🤖 Android
+      </button>
+      <button
+        type="button"
+        role="tab"
+        data-install-tab="ios"
+        aria-selected="false"
+        class="install-tab-btn py-2 rounded-lg text-xs sm:text-sm font-semibold transition cursor-pointer"
+      >
+        🍎 iPhone / iPad (iOS)
+      </button>
+    </div>
+
+    <!-- Android Panel -->
+    <div id="install-panel-android" class="space-y-3">
+      <!-- Native 1-Tap Prompt CTA (shown automatically when Android Chrome/Edge exposes beforeinstallprompt) -->
+      <button
+        id="install-native-prompt-btn"
+        type="button"
+        class="hidden flash-shortcut-btn tactile-press w-full py-3 rounded-xl text-sm font-bold flex items-center justify-center gap-2 cursor-pointer"
+      >
+        <span aria-hidden="true">⚡</span>
+        <span>Install Shortcut Now (1-Tap)</span>
+      </button>
+
+      <ol class="space-y-2.5 text-sm text-theme-secondary">
+        <li class="flex items-start gap-3 p-3 rounded-xl bg-theme-subtle border border-theme">
+          <span class="w-6 h-6 rounded-full bg-indigo-500/20 text-indigo-400 font-mono-code text-xs font-bold inline-flex items-center justify-center shrink-0 mt-0.5">1</span>
+          <span>Open this page in <strong class="text-theme-primary">Chrome</strong> or <strong class="text-theme-primary">Edge</strong> on your Android phone.</span>
+        </li>
+        <li class="flex items-start gap-3 p-3 rounded-xl bg-theme-subtle border border-theme">
+          <span class="w-6 h-6 rounded-full bg-indigo-500/20 text-indigo-400 font-mono-code text-xs font-bold inline-flex items-center justify-center shrink-0 mt-0.5">2</span>
+          <span>Tap the <strong class="text-theme-primary">⋮ (3 dots)</strong> menu in the top-right corner.</span>
+        </li>
+        <li class="flex items-start gap-3 p-3 rounded-xl bg-theme-subtle border border-theme">
+          <span class="w-6 h-6 rounded-full bg-emerald-500/20 text-emerald-400 font-mono-code text-xs font-bold inline-flex items-center justify-center shrink-0 mt-0.5">3</span>
+          <span>Tap <strong class="text-theme-primary">"Add to Home screen"</strong> (or <strong class="text-theme-primary">"Install app"</strong>) → <strong class="text-theme-primary">Install / Add</strong>.</span>
+        </li>
+      </ol>
+    </div>
+
+    <!-- iOS (iPhone / iPad Safari) Panel -->
+    <div id="install-panel-ios" class="hidden space-y-3">
+      <ol class="space-y-2.5 text-sm text-theme-secondary">
+        <li class="flex items-start gap-3 p-3 rounded-xl bg-theme-subtle border border-theme">
+          <span class="w-6 h-6 rounded-full bg-indigo-500/20 text-indigo-400 font-mono-code text-xs font-bold inline-flex items-center justify-center shrink-0 mt-0.5">1</span>
+          <span>Open this page in <strong class="text-theme-primary">Safari</strong> on your iPhone or iPad.</span>
+        </li>
+        <li class="flex items-start gap-3 p-3 rounded-xl bg-theme-subtle border border-theme">
+          <span class="w-6 h-6 rounded-full bg-indigo-500/20 text-indigo-400 font-mono-code text-xs font-bold inline-flex items-center justify-center shrink-0 mt-0.5">2</span>
+          <span>
+            Tap the <strong class="text-theme-primary">Share</strong> icon
+            <span class="inline-flex items-center justify-center align-middle mx-0.5 px-1.5 py-0.5 rounded bg-theme-input border border-theme-strong text-indigo-400" aria-label="Apple Share icon">
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M9 8.25H7.5a2.25 2.25 0 00-2.25 2.25v9a2.25 2.25 0 002.25 2.25h9a2.25 2.25 0 002.25-2.25v-9a2.25 2.25 0 00-2.25-2.25H15m0-3l-3-3m0 0l-3 3m3-3V15" />
+              </svg>
+            </span>
+            at the bottom (iPhone) or top-right (iPad).
+          </span>
+        </li>
+        <li class="flex items-start gap-3 p-3 rounded-xl bg-theme-subtle border border-theme">
+          <span class="w-6 h-6 rounded-full bg-emerald-500/20 text-emerald-400 font-mono-code text-xs font-bold inline-flex items-center justify-center shrink-0 mt-0.5">3</span>
+          <span>Scroll down, tap <strong class="text-theme-primary">"+ Add to Home Screen"</strong>, then tap <strong class="text-theme-primary">Add</strong>.</span>
+        </li>
+      </ol>
+    </div>
+
+    <!-- Helpful Footer Action: Copy Link (for opening in Safari / Chrome from WhatsApp/Instagram) -->
+    <div class="mt-4 pt-3.5 border-t border-theme flex items-center justify-between gap-2">
+      <button
+        id="install-copy-url-btn"
+        type="button"
+        class="tactile-press flex-1 py-2.5 px-3 rounded-xl text-xs font-semibold border border-theme-strong bg-theme-subtle text-theme-primary hover:border-indigo-400/60 transition cursor-pointer"
+      >
+        📋 Copy Website Link
+      </button>
+      <button
+        id="install-done-btn"
+        type="button"
+        class="tactile-press py-2.5 px-4 rounded-xl text-xs font-semibold bg-indigo-600 hover:bg-indigo-500 text-white transition cursor-pointer"
+      >
+        Got it
+      </button>
+    </div>
+  </div>
+
   <!-- Toast Notification Stack -->
   <div id="toast-container" class="toast-container" aria-live="polite" aria-atomic="true"></div>
 
   <!-- Scripts (versioned for instant fresh cache on GitHub Pages) -->
-  <script src="./data.js?v=3"></script>
-  <script src="./app.js?v=3"></script>
+  <script src="./data.js?v=4"></script>
+  <script src="./app.js?v=4"></script>
 </body>
 </html>

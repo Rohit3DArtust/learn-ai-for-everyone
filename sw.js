@@ -1,17 +1,19 @@
 /**
  * Learn AI for Everyone — Lightweight Stale-While-Revalidate Service Worker
- * Enables near-instant repeat loads (<20ms), offline reading support,
- * and drastically reduces CDN bandwidth under high traffic (100,000+ users).
+ * Enables Android/Desktop native PWA installability, near-instant repeat loads (<20ms),
+ * offline reading support, and drastically reduces CDN bandwidth under high traffic.
  */
-const CACHE_NAME = "learn-ai-everyone-v3";
+const CACHE_NAME = "learn-ai-everyone-v4";
 const CORE_ASSETS = [
   "./",
   "./index.html",
-  "./styles.css?v=3",
-  "./data.js?v=3",
-  "./app.js?v=3",
+  "./styles.css?v=4",
+  "./data.js?v=4",
+  "./app.js?v=4",
   "./manifest.json",
   "./og-image.png",
+  "./icon-192.png",
+  "./icon-512.png",
 ];
 
 self.addEventListener("install", (event) => {
@@ -39,7 +41,6 @@ self.addEventListener("fetch", (event) => {
   const url = new URL(event.request.url);
   if (url.origin !== self.location.origin) return;
 
-  // Stale-while-revalidate: instant response from cache + background update
   event.respondWith(
     caches.open(CACHE_NAME).then((cache) =>
       cache.match(event.request).then((cached) => {
