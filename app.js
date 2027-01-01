@@ -1,6 +1,6 @@
 /**
  * ============================================================================
- * Learn AI for Free — The Complete Roadmap
+ * Learn AI for Everyone — The Complete Roadmap
  * Curated & Built by Rohit Gupta
  * Interactive Learning Studio Engine:
  * Tracks, Up-Next Mission Card, Skill Mastery Bars, Concept Checklists,
@@ -31,7 +31,7 @@
     viewMode: "ai_roadmap_view_mode",
   };
 
-  const BASE_DOC_TITLE = "Learn AI for Free — The Complete Roadmap | Curated by Rohit Gupta";
+  const BASE_DOC_TITLE = "Learn AI for Everyone — The Complete AI Roadmap | Curated by Rohit Gupta";
 
   // --------------------------------------------------------------------------
   // Safe Storage & Helpers
@@ -418,7 +418,7 @@
     els.timerStartBtn.textContent = state.timerRunning ? "Pause" : "Start Focus";
     els.timerSessionsBadge.textContent = `${state.timerSprints} sprint${state.timerSprints === 1 ? "" : "s"}`;
 
-    document.title = state.timerRunning ? `(${formatted}) Learn AI for Free` : BASE_DOC_TITLE;
+    document.title = state.timerRunning ? `(${formatted}) Learn AI for Everyone` : BASE_DOC_TITLE;
 
     els.timerDot.className = state.timerRunning
       ? "w-2 h-2 rounded-full bg-emerald-400 animate-pulse"
@@ -1892,7 +1892,7 @@
     const pct = Math.round((completedCount / total) * 100);
 
     const lines = [
-      `# Learn AI for Free — My Study Notebook`,
+      `# Learn AI for Everyone — My Study Notebook`,
       `> Curated Roadmap by Rohit Gupta | Exported on ${new Date().toLocaleDateString()}`,
       ``,
       `- **Overall Progress:** ${completedCount} / ${total} topics completed (${pct}%)`,
@@ -1936,7 +1936,7 @@
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
     a.href = url;
-    a.download = "learn-ai-for-free-study-notes.md";
+    a.download = "learn-ai-for-everyone-study-notes.md";
     document.body.appendChild(a);
     a.click();
     a.remove();
@@ -2505,8 +2505,8 @@
     els.shareRoadmapBtn.addEventListener("click", async () => {
       const shareUrl = window.location.href;
       const shareData = {
-        title: ROADMAP_CONFIG.appTitle,
-        text: "Check out Learn AI for Free — The Complete 32-Step Roadmap curated by Rohit Gupta!",
+        title: "Learn AI for Everyone",
+        text: "Learn AI for Everyone — The Complete 32-Step Free AI Roadmap curated by Rohit Gupta!",
         url: shareUrl,
       };
 

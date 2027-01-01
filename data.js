@@ -1,6 +1,6 @@
 /**
  * ============================================================================
- * Learn AI for Free — The Complete Roadmap
+ * Learn AI for Everyone — The Complete Roadmap
  * Curated & Built by Rohit Gupta
  * ============================================================================
  *
@@ -11,9 +11,10 @@
  */
 
 const ROADMAP_CONFIG = {
-  appTitle: "Learn AI for Free — The Complete Roadmap",
+  appTitle: "Learn AI for Everyone — The Complete Roadmap",
   creatorName: "Rohit Gupta",
   creatorEmail: "RohitGupta3D@gmail.com",
+  liveUrl: "https://rohit3dartust.github.io/learn-ai-for-everyone/",
 };
 
 const ROADMAP_CATEGORIES = [

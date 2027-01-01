@@ -1,5 +1,5 @@
 /* ==========================================================================
-   Learn AI for Free — The Complete Roadmap
+   Learn AI for Everyone — The Complete Roadmap
    Curated & Built by Rohit Gupta
    Stylesheet: Auto-Adaptive Multi-Device UI & UX (Phone, iPad/Tablet, Desktop)
    Themes: Dark (Default), Light, Reading Mode (Sepia #fdf6e3 & Dark Paper #1e1d1b)
@@ -1081,6 +1081,83 @@ html.reading-mode[data-reading-paper="sepia"] .cat-safety { color: #be123c; }
 html[data-theme="light"]:not(.reading-mode) .cat-cloud,
 html.reading-mode[data-reading-paper="sepia"] .cat-cloud { color: #0e7490; }
 
+/* Hero Animated Looping Title ("Learn AI for Everyone") */
+@keyframes heroTitleFlow {
+  0% {
+    background-position: 0% 50%;
+    filter: drop-shadow(0 0 12px rgba(99, 102, 241, 0.25));
+  }
+  50% {
+    background-position: 100% 50%;
+    filter: drop-shadow(0 0 22px rgba(52, 211, 153, 0.4));
+  }
+  100% {
+    background-position: 0% 50%;
+    filter: drop-shadow(0 0 12px rgba(99, 102, 241, 0.25));
+  }
+}
+
+@keyframes heroTitleFloat {
+  0%, 100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-3px);
+  }
+}
+
+.hero-animated-title {
+  display: inline-block;
+  background: linear-gradient(
+    90deg,
+    #ffffff 0%,
+    #a5b4fc 22%,
+    #38bdf8 48%,
+    #34d399 74%,
+    #ffffff 100%
+  );
+  background-size: 240% 240%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: heroTitleFlow 4.5s ease-in-out infinite, heroTitleFloat 3.6s ease-in-out infinite;
+}
+
+html[data-theme="light"]:not(.reading-mode) .hero-animated-title {
+  background: linear-gradient(
+    90deg,
+    #0f172a 0%,
+    #4f46e5 28%,
+    #0284c7 54%,
+    #059669 78%,
+    #0f172a 100%
+  );
+  background-size: 240% 240%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.brand-shimmer-text {
+  background: linear-gradient(90deg, var(--text-primary) 0%, #818cf8 45%, #34d399 70%, var(--text-primary) 100%);
+  background-size: 220% 220%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: heroTitleFlow 6s ease-in-out infinite;
+}
+
+html.reading-mode .hero-animated-title,
+html.reading-mode .brand-shimmer-text {
+  background: none !important;
+  -webkit-background-clip: initial !important;
+  background-clip: initial !important;
+  color: var(--text-primary) !important;
+  animation: none !important;
+  filter: none !important;
+  transform: none !important;
+}
+
 /* Hero Gradient Text in Reading Mode */
 html.reading-mode .hero-gradient-text {
   background: none !important;
@@ -1092,8 +1169,11 @@ html.reading-mode .hero-gradient-text {
 @media (prefers-reduced-motion: reduce) {
   .ambient-orb-1,
   .ambient-orb-2,
-  .card-animate {
+  .card-animate,
+  .hero-animated-title,
+  .brand-shimmer-text {
     animation: none !important;
+    transform: none !important;
   }
 }
 
