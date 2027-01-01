@@ -2636,6 +2636,13 @@
     if (hashMatch) {
       openDrawer(Number(hashMatch[1]), { fromPopState: true });
     }
+
+    // Register lightweight Service Worker for offline reading & high-scale caching
+    if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) {
+      window.addEventListener("load", () => {
+        navigator.serviceWorker.register("./sw.js").catch(() => {});
+      });
+    }
   }
 
   init();

@@ -1,0 +1,12 @@
+{
+  "name": "Learn AI for Everyone — The Complete Roadmap",
+  "short_name": "Learn AI",
+  "description": "Free 32-step interactive AI learning roadmap curated by Rohit Gupta covering AI Basics, Python, ML, Deep Learning, LLMs, AI Agents, RAG, and MLOps.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#080a0f",
+  "theme_color": "#080a0f",
+  "orientation": "any",
+  "categories": ["education", "productivity", "books"]
+}
