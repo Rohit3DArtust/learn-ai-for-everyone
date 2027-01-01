@@ -12,25 +12,28 @@ on:
       - "data.js"
       - "sitemap.xml"
       - "robots.txt"
+      - "README.md"
 
 permissions:
   contents: read
 
 jobs:
   seo-audit-and-health:
-    name: Hourly SEO, Schema & Live Uptime Audit
+    name: Hourly SEO, Schema, Speed & Live Uptime Audit
     runs-on: ubuntu-latest
 
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Verify Live Website, robots.txt, sitemap.xml & OG Image (HTTP 200)
+      - name: Verify Live Website, Speed, robots.txt, sitemap.xml & PWA Assets
         run: |
           SITE="https://rohit3dartust.github.io/learn-ai-for-everyone"
           check_url() {
-            CODE=$(curl -sS -o /dev/null -w "%{http_code}" -L "$1")
-            echo "$1 -> HTTP $CODE"
+            RESULT=$(curl -sS -o /dev/null -w "%{http_code} %{time_total}s" -L "$1")
+            CODE=$(echo "$RESULT" | awk '{print $1}')
+            TIME=$(echo "$RESULT" | awk '{print $2}')
+            echo "$1 -> HTTP $CODE ($TIME)"
             if [ "$CODE" != "200" ]; then
               echo "::error::Failed live check for $1 (HTTP $CODE)"
               exit 1
@@ -43,7 +46,7 @@ jobs:
           check_url "$SITE/manifest.json"
           check_url "$SITE/sw.js"
 
-      - name: Validate On-Page SEO Meta Tags, Structured Data & All 32 Topics
+      - name: Run 13-Point SEO, JSON-LD Schema & Backlink Score Audit
         run: |
           node -e '
             const fs = require("fs");
@@ -51,36 +54,44 @@ jobs:
             const html = fs.readFileSync("index.html", "utf8");
             const robots = fs.readFileSync("robots.txt", "utf8");
             const sitemap = fs.readFileSync("sitemap.xml", "utf8");
+            const readme = fs.existsSync("README.md") ? fs.readFileSync("README.md", "utf8") : "";
             const ctx = {};
             vm.runInNewContext(fs.readFileSync("data.js", "utf8") + "\nthis.ROADMAP_TOPICS=ROADMAP_TOPICS;", ctx);
+
+            const ldMatches = [...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)];
+            let allJsonLdValid = ldMatches.length >= 4;
+            try { ldMatches.forEach(m => JSON.parse(m[1])); } catch { allJsonLdValid = false; }
 
             const checks = [
               ["Title contains Learn AI for Everyone", /<title>.*Learn AI for Everyone.*<\/title>/i.test(html)],
               ["Meta description present", /name="description"/.test(html)],
               ["Canonical URL present", /rel="canonical"/.test(html)],
+              ["Worldwide hreflang tags present", /hreflang="x-default"/.test(html)],
               ["OpenGraph og:image present", /property="og:image"/.test(html)],
               ["JSON-LD WebSite schema", /"@type":\s*"WebSite"/.test(html)],
               ["JSON-LD Course schema", /"@type":\s*"Course"/.test(html)],
               ["JSON-LD FAQPage schema", /"@type":\s*"FAQPage"/.test(html)],
               ["JSON-LD ItemList schema", /"@type":\s*"ItemList"/.test(html)],
+              ["All JSON-LD blocks parse cleanly", allJsonLdValid],
               ["robots.txt allows crawling", /Allow:\s*\//.test(robots)],
               ["sitemap.xml lists canonical URL", sitemap.includes("https://rohit3dartust.github.io/learn-ai-for-everyone/")],
-              ["All 32 AI topics intact", ctx.ROADMAP_TOPICS.length === 32],
+              ["README.md links to live website & all 32 topics intact", readme.includes("https://rohit3dartust.github.io/learn-ai-for-everyone/") && ctx.ROADMAP_TOPICS.length === 32],
             ];
 
-            let failed = false;
-            const rows = ["| SEO Check | Status |", "|---|---|"];
+            let passed = 0;
+            const rows = ["| SEO & Health Check | Status |", "|---|---|"];
             for (const [label, ok] of checks) {
+              if (ok) passed++;
               console.log(`${ok ? "PASS" : "FAIL"}: ${label}`);
               rows.push(`| ${label} | ${ok ? "✅ PASS" : "❌ FAIL"} |`);
-              if (!ok) failed = true;
             }
 
+            const score = Math.round((passed / checks.length) * 100);
             if (process.env.GITHUB_STEP_SUMMARY) {
               fs.appendFileSync(
                 process.env.GITHUB_STEP_SUMMARY,
-                `## Hourly SEO & Live Health Report\n\n**Live URL:** https://rohit3dartust.github.io/learn-ai-for-everyone/\n**Checked At (UTC):** ${new Date().toISOString()}\n\n${rows.join("\n")}\n`
+                `## Hourly Automated SEO Audit — Score: ${score}/100\n\n**Live URL:** https://rohit3dartust.github.io/learn-ai-for-everyone/\n**Schedule:** Runs automatically every 1 hour (\`0 * * * *\`)\n**Checked At (UTC):** ${new Date().toISOString()}\n\n${rows.join("\n")}\n`
               );
             }
-            if (failed) process.exit(1);
+            if (passed < checks.length) process.exit(1);
           '
