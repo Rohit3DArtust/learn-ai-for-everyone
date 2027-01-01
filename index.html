@@ -1,240 +1,1001 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="dark" data-reading-paper="sepia" data-text-size="md">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>SVG - Smart Volume Control</title>
-    <script src="https://cdn.tailwindcss.com"></script>
-    <script src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
-    <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
-    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
-    <style>
-        body { background-color: #0F111A; color: white; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
-        .glass-panel { background: rgba(255, 255, 255, 0.03); border: 1px solid rgba(255, 255, 255, 0.05); }
-        .glow-blue { box-shadow: 0 0 20px rgba(59, 130, 246, 0.5); }
-        .text-gradient { background: linear-gradient(to right, #60A5FA, #93C5FD); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
-        
-        /* Custom Toggle Switch CSS */
-        .toggle-checkbox:checked { right: 0; border-color: #3B82F6; }
-        .toggle-checkbox:checked + .toggle-label { background-color: #3B82F6; }
-        .toggle-checkbox { right: 4px; z-index: 1; border-color: #e2e8f0; transition: all 0.3s; }
-        .toggle-label { width: 3rem; height: 1.5rem; background-color: #4B5563; border-radius: 9999px; transition: all 0.3s; }
-    </style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="theme-color" content="#080a0f" id="meta-theme-color" />
+  <title>Learn AI for Free — The Complete Roadmap | Curated by Rohit Gupta</title>
+  <meta
+    name="description"
+    content="Learn AI for Free — The Complete 32-Step Interactive Roadmap curated and built by Rohit Gupta. Seamless across phone, iPad, tablet, and desktop with guided learning tracks, study timer, interactive quizzes, reading mode, and personal notes."
+  />
+
+  <!-- Inline SVG Favicon (zero 404s) -->
+  <link
+    rel="icon"
+    type="image/svg+xml"
+    href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%230d111a'/%3E%3Crect x='2' y='2' width='60' height='60' rx='14' fill='none' stroke='%236366f1' stroke-width='3'/%3E%3Ctext x='32' y='42' text-anchor='middle' font-family='monospace' font-weight='800' font-size='28' fill='%23818cf8'%3EAI%3C/text%3E%3C/svg%3E"
+  />
+
+  <!-- OpenGraph & Twitter Social Share Preview Metadata -->
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="Learn AI for Free — The Complete 32-Step Roadmap" />
+  <meta
+    property="og:description"
+    content="Curated & built by Rohit Gupta. 32 free official AI courses from AI Basics & Python to LLMs, Agents, RAG, MLOps, CS50 AI & Stanford CS229 — with quizzes, focus timer, reading mode & progress tracking."
+  />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Learn AI for Free — The Complete 32-Step Roadmap" />
+  <meta
+    name="twitter:description"
+    content="32 curated free AI courses, guided learning paths, interactive quizzes, hands-on mini-projects & reading mode. Curated by Rohit Gupta."
+  />
+
+  <!-- Pre-paint theme restoration to prevent theme flash or layout shift -->
+  <script>
+    (function () {
+      try {
+        var theme = localStorage.getItem("ai_roadmap_theme") || "dark";
+        var readingMode = localStorage.getItem("ai_roadmap_reading_mode") === "true";
+        var paper = localStorage.getItem("ai_roadmap_reading_paper") || "sepia";
+        var textSize = localStorage.getItem("ai_roadmap_text_size") || "md";
+        var readingFont = localStorage.getItem("ai_roadmap_reading_font") || "sans";
+        var root = document.documentElement;
+        root.setAttribute("data-theme", theme);
+        root.setAttribute("data-reading-paper", paper);
+        root.setAttribute("data-text-size", textSize);
+        root.setAttribute("data-reading-font", readingFont);
+        if (readingMode) root.classList.add("reading-mode");
+      } catch (e) {}
+    })();
+  </script>
+
+  <!-- Crisp Typography: Plus Jakarta Sans + Inter + JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap"
+    rel="stylesheet"
+  />
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ["Inter", "system-ui", "sans-serif"],
+            display: ["Plus Jakarta Sans", "Inter", "system-ui", "sans-serif"],
+            mono: ["JetBrains Mono", "ui-monospace", "monospace"],
+          },
+        },
+      },
+    };
+  </script>
+
+  <!-- Custom Adaptive Multi-Device & Reading Mode Styles -->
+  <link rel="stylesheet" href="./styles.css" />
 </head>
-<body class="h-screen overflow-hidden flex justify-center text-gray-100">
+<body class="antialiased selection:bg-indigo-500/30 selection:text-current">
+  <!-- Keyboard & Screen-Reader Skip Link -->
+  <a href="#top" class="skip-link">Skip to main content</a>
 
-<div id="root" class="w-full max-w-md h-full relative flex flex-col"></div>
+  <noscript>
+    <div style="padding:16px;text-align:center;background:#1e1b4b;color:#fff;font-family:sans-serif;">
+      JavaScript is required to load the interactive 32-step AI Learning Roadmap, progress tracker, and quizzes. Please enable JavaScript and reload.
+    </div>
+  </noscript>
+  <!-- Ambient Background (automatically hidden in Reading Mode) -->
+  <div class="ambient-bg" aria-hidden="true">
+    <div class="ambient-grid"></div>
+    <div class="ambient-orb-1"></div>
+    <div class="ambient-orb-2"></div>
+  </div>
 
-<script type="text/babel">
-    const { useState, useEffect } = React;
+  <!-- Lightweight Celebration Confetti Canvas -->
+  <canvas id="confetti-canvas" aria-hidden="true"></canvas>
 
-    function App() {
-        const [activeTab, setActiveTab] = useState('tracking'); // 'tracking', 'location', 'settings'
-        const [volume, setVolume] = useState(20);
-        const [radius, setRadius] = useState(300);
-        const [officeEnabled, setOfficeEnabled] = useState(true);
-        const [homeEnabled, setHomeEnabled] = useState(false);
-        const [autoSleep, setAutoSleep] = useState(true);
-        const [silentConnect, setSilentConnect] = useState(false);
+  <!-- ======================================================================
+       STICKY HEADER (Auto-adapts cleanly across Phone, iPad & Desktop)
+       ====================================================================== -->
+  <header class="sticky-header sticky top-0 z-40">
+    <div class="app-container max-w-7xl mx-auto px-3.5 sm:px-6 lg:px-8 h-14 sm:h-16 flex items-center justify-between gap-2 sm:gap-3 transition-all duration-300">
+      <!-- Brand -->
+      <a href="#top" class="flex items-center gap-2 sm:gap-2.5 min-w-0 group" aria-label="Learn AI for Free Home">
+        <span
+          class="w-8 h-8 sm:w-9 sm:h-9 rounded-xl flex items-center justify-center shrink-0 border border-theme-strong bg-indigo-500/15 text-indigo-400 font-mono-code font-bold text-xs sm:text-sm"
+        >
+          AI
+        </span>
+        <div class="min-w-0">
+          <div class="font-display font-bold text-sm sm:text-base leading-tight truncate text-theme-primary">
+            Learn AI for Free
+          </div>
+          <div class="text-[11px] font-mono-code text-theme-muted hidden sm:block truncate">
+            32-Step Interactive Roadmap
+          </div>
+        </div>
+      </a>
 
-        // --- Core GPS Functionality (Web Mock for Pinning) ---
-        const handlePinLocation = (type) => {
-            if (navigator.geolocation) {
-                navigator.geolocation.getCurrentPosition(
-                    (position) => {
-                        alert(`Successfully pinned ${type} coordinates:\nLat: ${position.coords.latitude}\nLng: ${position.coords.longitude}`);
-                    },
-                    (error) => alert("Please allow location permissions to pin this spot.")
-                );
-            } else {
-                alert("Geolocation is not supported by this browser.");
-            }
-        };
+      <!-- Header Actions -->
+      <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+        <!-- Built-in Focus Study Timer (Pomodoro) — Tablet/Desktop header button; Mobile uses Bottom Nav -->
+        <button
+          id="timer-toggle-btn"
+          type="button"
+          class="tactile-press hidden sm:inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-lg text-xs sm:text-sm font-mono-code font-medium border border-theme-strong bg-theme-subtle text-theme-primary hover:border-emerald-400/50 transition cursor-pointer whitespace-nowrap"
+          aria-expanded="false"
+          aria-controls="timer-popover"
+          title="Open Focus Study Timer (Pomodoro)"
+        >
+          <span id="timer-dot" class="w-2 h-2 rounded-full bg-theme-muted" aria-hidden="true"></span>
+          <span id="timer-header-display">25:00</span>
+        </button>
 
-        // --- Core Siri Shortcut Payload ---
-        const copyShortcutCode = () => {
-            const payload = {
-                app: "SVG_Smart_Volume",
-                officeVol: volume,
-                radius: radius,
-                autoSleep: autoSleep
-            };
-            navigator.clipboard.writeText(JSON.stringify(payload, null, 2));
-            alert("Shortcut code copied! You can now paste this into the iOS Shortcuts app.");
-        };
+        <!-- Reading Mode (Focus Mode) Toggle -->
+        <button
+          id="reading-mode-toggle"
+          type="button"
+          class="tactile-press inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium border border-theme-strong bg-theme-subtle text-theme-primary hover:border-indigo-400/50 transition cursor-pointer whitespace-nowrap shrink-0 min-h-[36px]"
+          aria-pressed="false"
+          title="Toggle distraction-free Reading Mode"
+        >
+          <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.042A8.967 8.967 0 006 3.75c-1.052 0-2.062.18-3 .512v14.25A8.987 8.987 0 016 18c2.305 0 4.408.867 6 2.292m0-14.25a8.966 8.966 0 016-2.292c1.052 0 2.062.18 3 .512v14.25A8.987 8.987 0 0018 18a8.967 8.967 0 00-6 2.292m0-14.25v14.25" />
+          </svg>
+          <span class="hidden md:inline">Reading Mode</span>
+          <span class="md:hidden">Read</span>
+        </button>
 
-        const TopLogo = () => (
-            <div class="text-center mt-12 mb-6">
-                <h1 class="text-6xl font-black text-gradient tracking-tighter">SVG</h1>
-                <p class="text-xs tracking-widest text-gray-400 mt-1">SMART VOLUME <span class="text-orange-500 font-bold">CONTROL</span></p>
+        <!-- Light / Dark Theme Toggle -->
+        <button
+          id="theme-toggle"
+          type="button"
+          class="tactile-press w-9 h-9 rounded-lg inline-flex items-center justify-center border border-theme-strong bg-theme-subtle text-theme-primary hover:border-indigo-400/50 transition cursor-pointer shrink-0"
+          aria-label="Toggle Light and Dark Mode"
+          title="Toggle Light / Dark Mode"
+        >
+          <svg id="icon-sun" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v2.25m6.364.386l-1.591 1.591M21 12h-2.25m-.386 6.364l-1.591-1.591M12 18.75V21m-4.773-4.227l-1.591 1.591M5.25 12H3m4.227-4.773L5.636 5.636M15.75 12a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0z" />
+          </svg>
+          <svg id="icon-moon" class="w-4 h-4 hidden" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M21.752 15.002A9.718 9.718 0 0118 15.75c-5.385 0-9.75-4.365-9.75-9.75 0-1.33.266-2.597.748-3.752A9.753 9.753 0 003 11.25C3 16.635 7.365 21 12.75 21a9.753 9.753 0 009.002-5.998z" />
+          </svg>
+        </button>
+
+        <!--
+          NAV SUPPORT BUTTON:
+          Replace YOUR_BUY_ME_A_COFFEE_OR_UPI_LINK below with your real
+          Buy Me a Coffee / Razorpay / UPI link.
+        -->
+        <a
+          href="YOUR_BUY_ME_A_COFFEE_OR_UPI_LINK"
+          target="_blank"
+          rel="noopener noreferrer"
+          data-support-link
+          class="coffee-nav-btn tactile-press inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition whitespace-nowrap min-h-[36px]"
+        >
+          <span aria-hidden="true">☕</span>
+          <span class="hidden lg:inline">Buy Me a Coffee</span>
+          <span class="hidden sm:inline lg:hidden">Coffee</span>
+        </a>
+      </div>
+    </div>
+
+    <!-- ====================================================================
+         READING MODE TOOLBAR (Shown only when Reading Mode is active)
+         ==================================================================== -->
+    <div
+      id="reading-mode-bar"
+      class="hidden border-t border-theme"
+      role="region"
+      aria-label="Reading Mode Controls"
+    >
+      <div class="app-container max-w-7xl mx-auto px-3.5 sm:px-6 lg:px-8 py-2.5 flex flex-wrap items-center justify-between gap-2.5">
+        <div class="flex items-center gap-2 text-xs font-medium text-theme-secondary">
+          <span class="inline-block w-2 h-2 rounded-full bg-emerald-500 shrink-0" aria-hidden="true"></span>
+          <span class="hidden sm:inline">Focus Reading Mode — Expanded study guides, projects &amp; quizzes</span>
+          <span class="sm:hidden">Focus Reading Mode</span>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2">
+          <!-- Paper Surface Selector: Sepia (#fdf6e3) vs Dark Paper (#1e1d1b) -->
+          <div class="inline-flex items-center rounded-lg border border-theme-strong p-0.5 bg-theme-subtle" role="group" aria-label="Reading Paper Theme">
+            <button type="button" data-paper-choice="sepia" class="paper-btn px-2.5 py-1 rounded-md text-xs font-medium transition cursor-pointer">
+              Sepia
+            </button>
+            <button type="button" data-paper-choice="dark-paper" class="paper-btn px-2.5 py-1 rounded-md text-xs font-medium transition cursor-pointer">
+              Dark Paper
+            </button>
+          </div>
+
+          <!-- Reading Font Selector: Sans vs Serif -->
+          <div class="inline-flex items-center rounded-lg border border-theme-strong p-0.5 bg-theme-subtle" role="group" aria-label="Reading Font Style">
+            <button type="button" data-font-choice="sans" class="font-btn px-2 py-1 rounded-md text-xs font-medium transition cursor-pointer">Sans</button>
+            <button type="button" data-font-choice="serif" class="font-btn px-2 py-1 rounded-md text-xs font-serif font-medium transition cursor-pointer">Serif</button>
+          </div>
+
+          <!-- Text Size Controls (A- / A / A+) -->
+          <div class="inline-flex items-center rounded-lg border border-theme-strong p-0.5 bg-theme-subtle" role="group" aria-label="Reading Text Size">
+            <button type="button" data-size-choice="sm" class="size-btn px-2.5 py-1 rounded-md text-xs font-mono-code font-semibold transition cursor-pointer" aria-label="Decrease text size" title="Smaller text">A-</button>
+            <button type="button" data-size-choice="md" class="size-btn px-2.5 py-1 rounded-md text-xs font-mono-code font-semibold transition cursor-pointer" aria-label="Default text size" title="Default text size">A</button>
+            <button type="button" data-size-choice="lg" class="size-btn px-2.5 py-1 rounded-md text-xs font-mono-code font-semibold transition cursor-pointer" aria-label="Increase text size" title="Larger text">A+</button>
+          </div>
+
+          <button
+            id="exit-reading-mode"
+            type="button"
+            class="px-2.5 py-1 rounded-md text-xs font-medium border border-theme-strong text-theme-secondary hover:text-theme-primary transition cursor-pointer"
+          >
+            Exit
+          </button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- ======================================================================
+       MAIN APPLICATION SHELL
+       ====================================================================== -->
+  <main id="top" class="relative z-10 app-container max-w-7xl mx-auto px-3.5 sm:px-6 lg:px-8 pt-6 sm:pt-10 pb-14 transition-all duration-300 scroll-mt-20">
+    <!-- HERO SECTION -->
+    <section class="text-center max-w-3xl mx-auto mb-6 sm:mb-8">
+      <!-- Creator Attribution Badge -->
+      <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full border border-theme-strong bg-theme-subtle text-xs sm:text-sm font-medium text-theme-secondary mb-4">
+        <span class="w-2 h-2 rounded-full bg-emerald-400 hero-decorative-badge-glow" aria-hidden="true"></span>
+        <span>Curated &amp; Built by <strong class="text-theme-primary font-semibold">Rohit Gupta</strong></span>
+      </div>
+
+      <h1 class="font-display font-extrabold hero-title-fluid tracking-tight text-theme-primary mb-3.5">
+        Learn AI for Free —
+        <span class="hero-gradient-text bg-gradient-to-r from-indigo-400 via-sky-400 to-emerald-400 bg-clip-text text-transparent">
+          The Complete Roadmap
+        </span>
+      </h1>
+
+      <p class="hero-subtitle-fluid text-theme-secondary leading-relaxed max-w-2xl mx-auto">
+        Your active AI learning studio: 32 curated free courses paired with guided study tracks,
+        concept checklists, hands-on mini-projects, quick quizzes, and local study notes.
+      </p>
+    </section>
+
+    <!-- ====================================================================
+         LIVE LEARNING COMMAND CENTER (Progress Hub + Up Next Spotlight)
+         ==================================================================== -->
+    <section aria-label="Learning Dashboard" class="grid grid-cols-1 lg:grid-cols-12 gap-3.5 sm:gap-4 mb-6 sm:mb-7">
+      <!-- Left: Progress Tracker + Category Mastery Breakdown -->
+      <div class="lg:col-span-7 glass-surface rounded-2xl p-4 sm:p-5 flex flex-col justify-between gap-4">
+        <div>
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+            <div class="flex flex-wrap items-center gap-2">
+              <h2 id="progress-headline" class="font-display font-bold text-base sm:text-lg text-theme-primary">
+                0 / 32 Topics Completed (0%)
+              </h2>
+              <span
+                id="progress-milestone"
+                class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-mono-code bg-theme-subtle border border-theme text-theme-secondary"
+              >
+                Ready to start
+              </span>
             </div>
-        );
 
-        return (
-            <div class="flex-1 flex flex-col h-full">
-                <TopLogo />
-
-                {/* --- MAIN DASHBOARD (Tracking View) --- */}
-                {activeTab === 'tracking' && (
-                    <div class="flex-1 px-6 overflow-y-auto pb-24">
-                        {/* Master Slider Panel */}
-                        <div class="glass-panel rounded-3xl p-6 mb-4 relative overflow-hidden">
-                            <div class="absolute top-0 left-0 w-full h-1 bg-blue-500"></div>
-                            <div class="flex justify-between items-center mb-4">
-                                <div>
-                                    <h2 class="text-lg font-bold">GPS Tracking</h2>
-                                    <p class="text-xs text-gray-400 uppercase tracking-wider">Near Office • {volume}% Volume</p>
-                                </div>
-                                <span class="bg-blue-500/20 text-blue-400 text-xs px-3 py-1 rounded-full font-bold">ACTIVE</span>
-                            </div>
-                            <input type="range" min="0" max="100" value={volume} onChange={(e) => setVolume(e.target.value)} class="w-full h-2 bg-gray-700 rounded-lg appearance-none cursor-pointer mt-4 mb-2" />
-                            <div class="flex justify-between text-xs text-blue-400 font-bold">
-                                <span>SILENT</span>
-                                <span>{volume}%</span>
-                            </div>
-                        </div>
-
-                        {/* Location Toggles */}
-                        <div class="flex gap-4 mb-4">
-                            <div class="glass-panel flex-1 rounded-3xl p-5 flex flex-col items-center">
-                                <div class="text-blue-400 mb-2">🏢</div>
-                                <h3 class="font-bold">Office</h3>
-                                <p class="text-xs text-gray-400 mb-4">{officeEnabled ? 'Tracking Enabled' : 'Disabled'}</p>
-                                <div class="relative inline-block w-12 mr-2 align-middle select-none transition duration-200 ease-in">
-                                    <input type="checkbox" checked={officeEnabled} onChange={() => setOfficeEnabled(!officeEnabled)} class="toggle-checkbox absolute block w-6 h-6 rounded-full bg-white border-4 appearance-none cursor-pointer"/>
-                                    <label class="toggle-label block overflow-hidden h-6 rounded-full bg-gray-300 cursor-pointer"></label>
-                                </div>
-                            </div>
-                            <div class="glass-panel flex-1 rounded-3xl p-5 flex flex-col items-center">
-                                <div class="text-orange-400 mb-2">🏠</div>
-                                <h3 class="font-bold">Home</h3>
-                                <p class="text-xs text-gray-400 mb-4">{homeEnabled ? 'Tracking Enabled' : 'Disabled'}</p>
-                                <div class="relative inline-block w-12 mr-2 align-middle select-none transition duration-200 ease-in">
-                                    <input type="checkbox" checked={homeEnabled} onChange={() => setHomeEnabled(!homeEnabled)} class="toggle-checkbox absolute block w-6 h-6 rounded-full bg-white border-4 appearance-none cursor-pointer"/>
-                                    <label class="toggle-label block overflow-hidden h-6 rounded-full bg-gray-300 cursor-pointer"></label>
-                                </div>
-                            </div>
-                        </div>
-
-                        {/* Status Banner */}
-                        <div class="glass-panel rounded-2xl p-4 flex items-center gap-3">
-                            <div class="bg-green-500/20 text-green-400 p-2 rounded-full">✓</div>
-                            <p class="text-xs text-gray-400">System is running correctly. Volume will adjust automatically when you enter designated zones.</p>
-                        </div>
-                    </div>
-                )}
-
-                {/* --- LOCATION SETUP VIEW --- */}
-                {activeTab === 'location' && (
-                    <div class="flex-1 px-6 overflow-y-auto pb-24">
-                        <div class="flex items-center gap-4 mb-6">
-                            <button onClick={() => setActiveTab('tracking')} class="bg-gray-800 p-2 rounded-xl">{"<"}</button>
-                            <h2 class="text-xl font-bold">Location Setup</h2>
-                        </div>
-
-                        <div class="glass-panel rounded-3xl p-5 mb-4 border border-orange-500/30">
-                            <div class="flex justify-between items-center mb-4">
-                                <div class="flex items-center gap-3">
-                                    <div class="text-orange-400 text-2xl">🏠</div>
-                                    <div>
-                                        <h3 class="font-bold">Home Base</h3>
-                                        <p class="text-xs text-gray-400">Currently: Not Set</p>
-                                    </div>
-                                </div>
-                                <button onClick={() => handlePinLocation('Home')} class="bg-orange-500 text-white text-xs font-bold px-4 py-2 rounded-full">PIN</button>
-                            </div>
-                            <input type="text" placeholder="Enter street address..." class="w-full bg-gray-800/50 rounded-xl p-4 text-sm outline-none focus:ring-1 focus:ring-orange-500" />
-                        </div>
-
-                        <div class="glass-panel rounded-3xl p-5 mb-6 border border-blue-500/30">
-                            <div class="flex justify-between items-center mb-4">
-                                <div class="flex items-center gap-3">
-                                    <div class="text-blue-400 text-2xl">🏢</div>
-                                    <div>
-                                        <h3 class="font-bold">Work Office</h3>
-                                        <p class="text-xs text-gray-400">Currently: Not Set</p>
-                                    </div>
-                                </div>
-                                <button onClick={() => handlePinLocation('Office')} class="bg-blue-500 text-white text-xs font-bold px-4 py-2 rounded-full">PIN</button>
-                            </div>
-                            <input type="text" placeholder="Enter office address..." class="w-full bg-gray-800/50 rounded-xl p-4 text-sm outline-none focus:ring-1 focus:ring-blue-500" />
-                        </div>
-
-                        <button onClick={() => setActiveTab('tracking')} class="w-full bg-gray-800 hover:bg-gray-700 text-white font-bold py-4 rounded-2xl transition">Confirm Changes</button>
-                    </div>
-                )}
-
-                {/* --- ADVANCED SETTINGS VIEW --- */}
-                {activeTab === 'settings' && (
-                    <div class="flex-1 px-6 overflow-y-auto pb-24">
-                        <div class="flex items-center justify-between mb-6">
-                            <h2 class="text-xl font-bold">Advanced Settings</h2>
-                            <button onClick={() => setActiveTab('tracking')} class="text-gray-400 text-xl">×</button>
-                        </div>
-
-                        <div class="glass-panel rounded-3xl p-5 mb-4">
-                            <h3 class="font-bold mb-1">Shortcut Setup</h3>
-                            <p class="text-xs text-gray-400 mb-4">Copy this code to use the app in Siri Shortcuts.</p>
-                            <button onClick={copyShortcutCode} class="w-full bg-blue-500 hover:bg-blue-400 text-white font-bold py-3 rounded-2xl transition">{"<>"} Copy Code for Shortcut</button>
-                        </div>
-
-                        <div class="glass-panel rounded-3xl p-5 mb-4">
-                            <div class="flex justify-between items-center mb-4">
-                                <h3 class="text-xs font-bold tracking-widest text-gray-400">TRIGGER RADIUS</h3>
-                                <span class="text-blue-400 font-bold text-sm">{radius}m</span>
-                            </div>
-                            <input type="range" min="50" max="1000" step="50" value={radius} onChange={(e) => setRadius(e.target.value)} class="w-full h-1 bg-gray-700 rounded-lg appearance-none cursor-pointer mb-2" />
-                            <div class="flex justify-between text-xs text-gray-500">
-                                <span>50m</span><span>500m</span><span>1km</span>
-                            </div>
-
-                            <div class="h-px bg-gray-800 my-5"></div>
-
-                            <div class="flex justify-between items-center mb-5">
-                                <div>
-                                    <h3 class="font-bold">Auto-Sleep Mode</h3>
-                                    <p class="text-xs text-gray-400">Mute all sounds at home after 11 PM</p>
-                                </div>
-                                <div class="relative inline-block w-12 mr-2 align-middle select-none">
-                                    <input type="checkbox" checked={autoSleep} onChange={() => setAutoSleep(!autoSleep)} class="toggle-checkbox absolute block w-6 h-6 rounded-full bg-white border-4 appearance-none cursor-pointer"/>
-                                    <label class="toggle-label block overflow-hidden h-6 rounded-full bg-gray-300 cursor-pointer"></label>
-                                </div>
-                            </div>
-
-                            <div class="flex justify-between items-center">
-                                <div>
-                                    <h3 class="font-bold">Silent on Connect</h3>
-                                    <p class="text-xs text-gray-400">Mute when office Wi-Fi is detected</p>
-                                </div>
-                                <div class="relative inline-block w-12 mr-2 align-middle select-none">
-                                    <input type="checkbox" checked={silentConnect} onChange={() => setSilentConnect(!silentConnect)} class="toggle-checkbox absolute block w-6 h-6 rounded-full bg-white border-4 appearance-none cursor-pointer"/>
-                                    <label class="toggle-label block overflow-hidden h-6 rounded-full bg-gray-300 cursor-pointer"></label>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                )}
-
-                {/* --- BOTTOM NAVIGATION BAR --- */}
-                <div class="absolute bottom-8 left-1/2 transform -translate-x-1/2 w-4/5 max-w-sm glass-panel bg-[#151822] rounded-full flex justify-between items-center px-6 py-3">
-                    <button onClick={() => setActiveTab('location')} class={`p-2 transition ${activeTab === 'location' ? 'text-blue-400' : 'text-gray-500'}`}>
-                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
-                    </button>
-                    
-                    <button onClick={() => setActiveTab('tracking')} class="bg-blue-500 p-4 rounded-full -mt-8 glow-blue text-white">
-                        <svg class="w-6 h-6" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M5.05 4.05a7 7 0 119.9 9.9L10 18.9l-4.95-4.95a7 7 0 010-9.9zM10 11a2 2 0 100-4 2 2 0 000 4z" clip-rule="evenodd"></path></svg>
-                    </button>
-
-                    <button onClick={() => setActiveTab('settings')} class={`p-2 transition ${activeTab === 'settings' ? 'text-blue-400' : 'text-gray-500'}`}>
-                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path></svg>
-                    </button>
-                </div>
+            <div class="flex flex-wrap items-center gap-1.5">
+              <button
+                id="export-notes-btn"
+                type="button"
+                class="tactile-press px-2.5 py-1.5 rounded-lg border border-theme-strong bg-theme-subtle text-xs font-medium text-theme-secondary hover:text-indigo-400 hover:border-indigo-400/50 transition cursor-pointer whitespace-nowrap"
+                title="Download your progress & study notes as Markdown"
+              >
+                ↓ Export .md
+              </button>
+              <button
+                id="backup-json-btn"
+                type="button"
+                class="tactile-press px-2.5 py-1.5 rounded-lg border border-theme-strong bg-theme-subtle text-xs font-medium text-theme-secondary hover:text-emerald-400 hover:border-emerald-400/50 transition cursor-pointer whitespace-nowrap"
+                title="Download full JSON backup to transfer progress to another device"
+              >
+                Backup
+              </button>
+              <button
+                id="restore-json-btn"
+                type="button"
+                class="tactile-press px-2.5 py-1.5 rounded-lg border border-theme-strong bg-theme-subtle text-xs font-medium text-theme-secondary hover:text-sky-400 hover:border-sky-400/50 transition cursor-pointer whitespace-nowrap"
+                title="Restore progress & notes from a JSON backup file"
+              >
+                Restore
+              </button>
+              <input id="import-backup-input" type="file" accept="application/json,.json" class="hidden" aria-label="Import JSON backup file" />
+              <button
+                id="reset-progress-btn"
+                type="button"
+                class="tactile-press px-2.5 py-1.5 rounded-lg border border-theme-strong bg-theme-subtle text-xs font-medium text-theme-secondary hover:text-rose-400 hover:border-rose-400/50 transition cursor-pointer whitespace-nowrap"
+              >
+                Reset Progress
+              </button>
             </div>
-        );
-    }
+          </div>
 
-    const root = ReactDOM.createRoot(document.getElementById('root'));
-    root.render(<App />);
-</script>
+          <!-- Progress Bar -->
+          <div
+            class="w-full h-2.5 rounded-full bg-theme-subtle overflow-hidden border border-theme mb-3.5"
+            role="progressbar"
+            aria-valuemin="0"
+            aria-valuemax="32"
+            aria-valuenow="0"
+            id="progress-bar-track"
+          >
+            <div id="progress-bar-fill" class="progress-fill h-full rounded-full" style="width: 0%"></div>
+          </div>
+
+          <!-- Learning Momentum Stats Strip -->
+          <div class="flex flex-wrap items-center gap-x-3.5 gap-y-1.5 text-xs font-mono-code text-theme-muted">
+            <span id="stat-hours" class="whitespace-nowrap">⏱ 0h learned</span>
+            <span id="stat-quizzes" class="whitespace-nowrap">✓ 0/32 Quizzes</span>
+            <span id="stat-bookmarks" class="whitespace-nowrap">★ 0 Saved</span>
+            <span id="stat-notes" class="whitespace-nowrap">✎ 0 Notes</span>
+            <span id="stat-streak" class="whitespace-nowrap text-amber-400">🔥 0-day streak</span>
+          </div>
+        </div>
+
+        <!-- Live 6-Domain Skill Mastery Mini-Bars -->
+        <div class="pt-3 border-t border-theme">
+          <div class="flex items-center justify-between mb-2">
+            <span class="text-[11px] font-mono-code uppercase tracking-wider text-theme-muted">
+              AI Skill Domain Mastery
+            </span>
+            <span id="concepts-mastered-stat" class="text-[11px] font-mono-code text-theme-muted">
+              0 concepts checked
+            </span>
+          </div>
+          <div id="domain-mastery-grid" class="grid grid-cols-2 sm:grid-cols-3 gap-2">
+            <!-- Populated dynamically by app.js -->
+          </div>
+        </div>
+      </div>
+
+      <!-- Right: "Up Next" Recommended Next Step Spotlight -->
+      <div
+        id="up-next-card"
+        class="lg:col-span-5 mission-spotlight rounded-2xl p-4 sm:p-5 flex flex-col justify-between gap-4"
+        aria-label="Recommended Next Step"
+      >
+        <!-- Populated dynamically by app.js -->
+      </div>
+    </section>
+
+    <!-- ====================================================================
+         CURATED GOAL-BASED STUDY PATHS (Swipeable Carousel on Phone/Tablet, 5-Col on Desktop)
+         ==================================================================== -->
+    <section aria-label="Curated Study Paths" class="mb-6 sm:mb-7">
+      <div class="flex items-center justify-between gap-2 mb-2.5">
+        <div class="flex items-center gap-2 min-w-0">
+          <h2 class="font-display font-bold text-sm sm:text-base text-theme-primary truncate">
+            Choose Your AI Learning Path
+          </h2>
+          <span class="text-xs text-theme-muted hidden md:inline">
+            Focus on a curated sequence or explore all 32 steps
+          </span>
+          <span class="text-[11px] font-mono-code text-theme-muted md:hidden shrink-0">
+            Swipe →
+          </span>
+        </div>
+        <button
+          id="reset-track-btn"
+          type="button"
+          class="hidden text-xs font-mono-code text-indigo-400 hover:underline cursor-pointer shrink-0"
+        >
+          Show All 32
+        </button>
+      </div>
+
+      <div id="learning-tracks-grid" class="tracks-adaptive-layout no-scrollbar">
+        <!-- Populated dynamically by app.js -->
+      </div>
+    </section>
+
+    <!-- ====================================================================
+         SEARCH, VIEW SWITCHER, BOOKMARKS & CATEGORY FILTERS
+         ==================================================================== -->
+    <section id="explore-section" aria-label="Search and Filter Controls" class="space-y-3 sm:space-y-3.5 mb-6 sm:mb-7 scroll-mt-20">
+      <!-- Top Row: Search + Controls -->
+      <div class="flex flex-col lg:flex-row gap-2.5 sm:gap-3">
+        <!-- Instant Search Input -->
+        <div class="relative flex-1">
+          <svg
+            class="w-4 h-4 text-theme-muted absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            viewBox="0 0 24 24"
+            aria-hidden="true"
+          >
+            <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35m0 0A7.5 7.5 0 104.5 4.5a7.5 7.5 0 0012.15 12.15z" />
+          </svg>
+          <input
+            id="search-input"
+            type="search"
+            autocomplete="off"
+            placeholder="Search topics, concepts, projects, or domains..."
+            class="w-full pl-10 pr-14 py-2.5 rounded-xl bg-theme-input border border-theme-strong text-sm text-theme-primary placeholder:text-theme-muted focus:border-indigo-400 transition"
+            aria-label="Search AI topics"
+          />
+          <button
+            id="search-clear-btn"
+            type="button"
+            class="hidden absolute right-9 top-1/2 -translate-y-1/2 p-1.5 text-theme-muted hover:text-theme-primary cursor-pointer"
+            aria-label="Clear search"
+          >
+            ✕
+          </button>
+          <kbd
+            class="hidden sm:inline-flex items-center justify-center absolute right-3 top-1/2 -translate-y-1/2 px-1.5 py-0.5 text-[11px] font-mono-code text-theme-muted bg-theme-subtle border border-theme rounded"
+            title="Press / to search"
+          >
+            /
+          </kbd>
+        </div>
+
+        <!-- Right Toolbar Controls (Auto-adapts neatly on phone, tablet & desktop) -->
+        <div class="flex flex-wrap items-center gap-2">
+          <!-- Bookmarks / Study Queue Toggle -->
+          <button
+            id="bookmarks-filter-btn"
+            type="button"
+            class="filter-pill tactile-press inline-flex items-center gap-1.5 px-3 sm:px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium cursor-pointer"
+            aria-pressed="false"
+          >
+            <span id="bookmarks-star-icon" aria-hidden="true">☆</span>
+            <span>Saved (<span id="bookmarks-count-badge">0</span>)</span>
+          </button>
+
+          <!-- Status Filter (All / To Learn / Completed) -->
+          <select
+            id="status-filter"
+            aria-label="Filter by completion status"
+            class="px-3 py-2 rounded-xl bg-theme-input border border-theme-strong text-xs sm:text-sm font-medium text-theme-primary cursor-pointer min-h-[38px]"
+          >
+            <option value="All">All Status</option>
+            <option value="Incomplete">To Learn</option>
+            <option value="Completed">Completed</option>
+          </select>
+
+          <!-- Difficulty Filter -->
+          <select
+            id="difficulty-filter"
+            aria-label="Filter by difficulty level"
+            class="px-3 py-2 rounded-xl bg-theme-input border border-theme-strong text-xs sm:text-sm font-medium text-theme-primary cursor-pointer min-h-[38px]"
+          >
+            <option value="All">All Levels</option>
+            <option value="Beginner">Beginner</option>
+            <option value="Intermediate">Intermediate</option>
+            <option value="Advanced">Advanced</option>
+          </select>
+
+          <!-- View Switcher: Grid View vs Roadmap View -->
+          <div
+            id="view-switcher"
+            class="inline-flex items-center p-1 rounded-xl bg-theme-input border border-theme-strong ml-auto sm:ml-0"
+            role="group"
+            aria-label="Layout View Switcher"
+          >
+            <button
+              type="button"
+              data-view="grid"
+              class="view-btn inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition cursor-pointer"
+              aria-pressed="true"
+            >
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" aria-hidden="true">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 6A2.25 2.25 0 016 3.75h2.25A2.25 2.25 0 0110.5 6v2.25a2.25 2.25 0 01-2.25 2.25H6a2.25 2.25 0 01-2.25-2.25V6zM3.75 15.75A2.25 2.25 0 016 13.5h2.25a2.25 2.25 0 012.25 2.25V18a2.25 2.25 0 01-2.25 2.25H6A2.25 2.25 0 013.75 18v-2.25zM13.5 6a2.25 2.25 0 012.25-2.25H18A2.25 2.25 0 0120.25 6v2.25A2.25 2.25 0 0118 10.5h-2.25a2.25 2.25 0 01-2.25-2.25V6zM13.5 15.75a2.25 2.25 0 012.25-2.25H18a2.25 2.25 0 012.25 2.25V18A2.25 2.25 0 0118 20.25h-2.25A2.25 2.25 0 0113.5 18v-2.25z" />
+              </svg>
+              <span>Grid</span>
+            </button>
+            <button
+              type="button"
+              data-view="roadmap"
+              class="view-btn inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition cursor-pointer"
+              aria-pressed="false"
+            >
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" aria-hidden="true">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M8.25 6.75h12M8.25 12h12m-12 5.25h12M3.75 6.75h.007v.008H3.75V6.75zm.375 0a.375.375 0 11-.75 0 .375.375 0 01.75 0zM3.75 12h.007v.008H3.75V12zm.375 0a.375.375 0 11-.75 0 .375.375 0 01.75 0zm-.375 5.25h.007v.008H3.75v-.008zm.375 0a.375.375 0 11-.75 0 .375.375 0 01.75 0z" />
+              </svg>
+              <span>Roadmap</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Category Filter Pills (Swipeable single row on Phone; Wrapped on iPad & Desktop) -->
+      <div
+        id="category-pills"
+        class="category-pills-adaptive no-scrollbar pt-0.5"
+        role="tablist"
+        aria-label="Filter by AI Category"
+      >
+        <!-- Rendered dynamically by app.js -->
+      </div>
+
+      <!-- Active Results Count -->
+      <div class="flex items-center justify-between text-xs text-theme-muted pt-0.5">
+        <p id="results-summary" class="font-mono-code">Showing 32 of 32 topics</p>
+        <button
+          id="clear-all-filters-btn"
+          type="button"
+          class="hidden text-indigo-400 hover:underline font-medium cursor-pointer"
+        >
+          Clear active filters
+        </button>
+      </div>
+    </section>
+
+    <!-- ====================================================================
+         TOPICS DISPLAY AREA (Grid View / Roadmap View / Reading Mode Study View)
+         ==================================================================== -->
+    <section id="topics-container" aria-label="AI Learning Roadmap Topics" aria-live="polite">
+      <!-- Populated dynamically by app.js -->
+    </section>
+
+    <!-- Empty State -->
+    <div id="empty-state" class="hidden text-center py-14 px-6 glass-surface rounded-2xl">
+      <div class="text-3xl mb-3" aria-hidden="true">🔍</div>
+      <h3 class="font-display font-bold text-lg text-theme-primary mb-1.5">No matching topics found</h3>
+      <p class="text-sm text-theme-secondary max-w-md mx-auto mb-5">
+        Try adjusting your search keywords, switching learning paths or categories, or turning off the saved-only filter.
+      </p>
+      <button
+        id="empty-reset-btn"
+        type="button"
+        class="tactile-press px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-sm font-medium transition cursor-pointer"
+      >
+        Show All 32 Topics
+      </button>
+    </div>
+
+    <!-- ====================================================================
+         DEDICATED SUPPORT SECTION (ABOVE FOOTER)
+         ==================================================================== -->
+    <section aria-label="Support Rohit Gupta" class="mt-14 sm:mt-20">
+      <div class="support-card rounded-3xl p-6 sm:p-10 text-center relative overflow-hidden">
+        <div class="inline-flex items-center justify-center w-12 h-12 rounded-2xl bg-amber-500/15 border border-amber-500/30 text-2xl mb-4" aria-hidden="true">
+          ☕
+        </div>
+
+        <h2 class="font-display font-extrabold text-xl sm:text-3xl text-theme-primary mb-3">
+          Found this free AI roadmap helpful? Support Rohit Gupta!
+        </h2>
+
+        <p class="text-sm sm:text-base text-theme-secondary max-w-2xl mx-auto leading-relaxed mb-7">
+          This entire AI learning roadmap is 100% free, open, and built to help learners everywhere.
+          If it saved you hours of searching, consider buying Rohit a coffee to keep it updated.
+        </p>
+
+        <div class="flex flex-col sm:flex-row items-center justify-center gap-3">
+          <!--
+            PRIMARY SUPPORT BUTTON:
+            Replace YOUR_BUY_ME_A_COFFEE_OR_UPI_LINK below with your real
+            Buy Me a Coffee, Razorpay, or UPI link!
+          -->
+          <a
+            href="YOUR_BUY_ME_A_COFFEE_OR_UPI_LINK"
+            target="_blank"
+            rel="noopener noreferrer"
+            data-support-link
+            class="tactile-press w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-xl font-semibold text-sm sm:text-base bg-amber-500 hover:bg-amber-400 text-slate-950 shadow-lg shadow-amber-500/20 transition"
+          >
+            <span aria-hidden="true">☕</span>
+            <span>Buy a Coffee for Rohit Gupta</span>
+          </a>
+
+          <button
+            id="share-roadmap-btn"
+            type="button"
+            class="tactile-press w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 py-3.5 rounded-xl font-semibold text-sm sm:text-base border border-theme-strong bg-theme-input text-theme-primary hover:border-indigo-400/60 transition cursor-pointer"
+          >
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M7.217 10.907a2.25 2.25 0 100 2.186m0-2.186c.18.324.283.696.283 1.093s-.103.77-.283 1.093m0-2.186l9.566-5.314m-9.566 7.5l9.566 5.314m0 0a2.25 2.25 0 103.935 2.186 2.25 2.25 0 00-3.935-2.186zm0-12.814a2.25 2.25 0 103.933-2.185 2.25 2.25 0 00-3.933 2.185z" />
+            </svg>
+            <span>Share This Roadmap</span>
+          </button>
+
+          <a
+            href="mailto:RohitGupta3D@gmail.com?subject=Learn%20AI%20for%20Free%20%E2%80%94%20Feedback%20%2F%20Resource%20Suggestion"
+            class="tactile-press w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 py-3.5 rounded-xl font-semibold text-sm sm:text-base border border-theme-strong bg-theme-subtle text-theme-primary hover:border-emerald-400/60 transition"
+          >
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M21.75 6.75v10.5a2.25 2.25 0 01-2.25 2.25h-15a2.25 2.25 0 01-2.25-2.25V6.75m19.5 0A2.25 2.25 0 0019.5 4.5h-15a2.25 2.25 0 00-2.25 2.25m19.5 0v.243a2.25 2.25 0 01-1.07 1.916l-7.5 4.615a2.25 2.25 0 01-2.36 0L3.32 8.91a2.25 2.25 0 01-1.07-1.916V6.75" />
+            </svg>
+            <span>Suggest a Resource</span>
+          </a>
+        </div>
+
+        <p class="text-xs text-theme-muted mt-5">
+          Questions, feedback, or collaborations? Reach out at
+          <a href="mailto:RohitGupta3D@gmail.com" class="resource-link font-mono-code font-medium">RohitGupta3D@gmail.com</a>
+        </p>
+      </div>
+    </section>
+  </main>
+
+  <!-- ======================================================================
+       FOOTER
+       ====================================================================== -->
+  <footer class="relative z-10 border-t border-theme py-8">
+    <div class="app-container max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+      <p class="text-xs sm:text-sm text-theme-secondary leading-relaxed">
+        Created with ❤️ by <strong class="text-theme-primary font-semibold">Rohit Gupta</strong> | All linked resources remain free/accessible via their respective platforms. Tracked locally in your browser.
+      </p>
+      <p class="text-xs text-theme-muted mt-2">
+        Contact &amp; Resource Suggestions:
+        <a href="mailto:RohitGupta3D@gmail.com" class="resource-link font-mono-code">RohitGupta3D@gmail.com</a>
+      </p>
+      <p class="text-[11px] font-mono-code text-theme-muted mt-2 hidden sm:block">
+        Shortcuts: Press <kbd class="px-1.5 py-0.5 rounded bg-theme-subtle border border-theme">/</kbd> to search • <kbd class="px-1.5 py-0.5 rounded bg-theme-subtle border border-theme">Esc</kbd> to close details • <kbd class="px-1.5 py-0.5 rounded bg-theme-subtle border border-theme">←</kbd> / <kbd class="px-1.5 py-0.5 rounded bg-theme-subtle border border-theme">→</kbd> inside drawer
+      </p>
+    </div>
+  </footer>
+
+  <!-- ======================================================================
+       FLOATING BACK-TO-TOP BUTTON (Auto-appears after scrolling)
+       ====================================================================== -->
+  <button
+    id="back-to-top-btn"
+    type="button"
+    class="back-to-top-btn tactile-press w-11 h-11 rounded-full inline-flex items-center justify-center cursor-pointer"
+    aria-label="Scroll back to top"
+    title="Back to top"
+  >
+    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" aria-hidden="true">
+      <path stroke-linecap="round" stroke-linejoin="round" d="M4.5 15.75l7.5-7.5 7.5 7.5" />
+    </svg>
+  </button>
+
+  <!-- ======================================================================
+       MOBILE BOTTOM APP NAVIGATION BAR (Phone Thumb-Zone Experience < 768px)
+       ====================================================================== -->
+  <nav
+    id="mobile-bottom-nav"
+    class="mobile-bottom-nav md:hidden"
+    aria-label="Mobile Quick Navigation"
+  >
+    <div class="grid grid-cols-5 items-center max-w-md mx-auto px-1">
+      <button
+        type="button"
+        data-mobile-nav="explore"
+        class="mobile-nav-item is-active flex flex-col items-center justify-center gap-0.5 text-[10px] font-medium cursor-pointer"
+      >
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" aria-hidden="true">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 6A2.25 2.25 0 016 3.75h2.25A2.25 2.25 0 0110.5 6v2.25a2.25 2.25 0 01-2.25 2.25H6a2.25 2.25 0 01-2.25-2.25V6zM3.75 15.75A2.25 2.25 0 016 13.5h2.25a2.25 2.25 0 012.25 2.25V18a2.25 2.25 0 01-2.25 2.25H6A2.25 2.25 0 013.75 18v-2.25zM13.5 6a2.25 2.25 0 012.25-2.25H18A2.25 2.25 0 0120.25 6v2.25A2.25 2.25 0 0118 10.5h-2.25a2.25 2.25 0 01-2.25-2.25V6zM13.5 15.75a2.25 2.25 0 012.25-2.25H18a2.25 2.25 0 012.25 2.25V18A2.25 2.25 0 0118 20.25h-2.25A2.25 2.25 0 0113.5 18v-2.25z" />
+        </svg>
+        <span>Explore</span>
+      </button>
+
+      <button
+        type="button"
+        data-mobile-nav="up-next"
+        class="mobile-nav-item flex flex-col items-center justify-center gap-0.5 text-[10px] font-medium cursor-pointer"
+      >
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" aria-hidden="true">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M5.25 5.653c0-.856.917-1.398 1.667-.986l11.54 6.348a1.125 1.125 0 010 1.971l-11.54 6.347a1.125 1.125 0 01-1.667-.985V5.653z" />
+        </svg>
+        <span>Up Next</span>
+      </button>
+
+      <button
+        type="button"
+        data-mobile-nav="saved"
+        class="mobile-nav-item relative flex flex-col items-center justify-center gap-0.5 text-[10px] font-medium cursor-pointer"
+      >
+        <span class="relative inline-flex">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M11.48 3.499a.562.562 0 011.04 0l2.125 5.111a.563.563 0 00.475.345l5.518.442c.499.04.701.663.321.988l-4.204 3.602a.563.563 0 00-.182.557l1.285 5.385a.562.562 0 01-.84.61l-4.725-2.885a.563.563 0 00-.586 0L6.982 20.54a.562.562 0 01-.84-.61l1.285-5.386a.562.562 0 00-.182-.557l-4.204-3.602a.563.563 0 01.321-.988l5.518-.442a.563.563 0 00.475-.345L11.48 3.5z" />
+          </svg>
+          <span
+            id="mobile-saved-badge"
+            class="hidden absolute -top-1 -right-2 min-w-[16px] h-4 px-1 rounded-full bg-amber-500 text-slate-950 font-mono-code text-[9px] font-bold inline-flex items-center justify-center"
+          >
+            0
+          </span>
+        </span>
+        <span>Saved</span>
+      </button>
+
+      <button
+        type="button"
+        data-mobile-nav="focus"
+        class="mobile-nav-item flex flex-col items-center justify-center gap-0.5 text-[10px] font-medium cursor-pointer"
+      >
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" aria-hidden="true">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.042A8.967 8.967 0 006 3.75c-1.052 0-2.062.18-3 .512v14.25A8.987 8.987 0 016 18c2.305 0 4.408.867 6 2.292m0-14.25a8.966 8.966 0 016-2.292c1.052 0 2.062.18 3 .512v14.25A8.987 8.987 0 0018 18a8.967 8.967 0 00-6 2.292m0-14.25v14.25" />
+        </svg>
+        <span>Focus</span>
+      </button>
+
+      <button
+        type="button"
+        data-mobile-nav="timer"
+        class="mobile-nav-item flex flex-col items-center justify-center gap-0.5 text-[10px] font-medium cursor-pointer"
+      >
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" aria-hidden="true">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6h4.5m4.5 0a9 9 0 11-18 0 9 9 0 0118 0z" />
+        </svg>
+        <span id="mobile-timer-label">Timer</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- ======================================================================
+       ADAPTIVE TOPIC DETAIL DRAWER
+       (Mobile Bottom Sheet with Swipe-Down Gesture | Tablet & Desktop Slide-Over)
+       ====================================================================== -->
+  <div
+    id="drawer-backdrop"
+    class="drawer-backdrop fixed inset-0 z-50"
+    aria-hidden="true"
+  ></div>
+
+  <aside
+    id="topic-drawer"
+    class="drawer-panel fixed top-0 right-0 bottom-0 z-50 w-full max-w-xl flex flex-col"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="drawer-title"
+    aria-hidden="true"
+  >
+    <!-- Mobile Bottom Sheet Drag Handle (Touch swipe down to close) -->
+    <div id="drawer-drag-zone" class="md:hidden pt-1 pb-0.5 cursor-grab touch-none" aria-hidden="true">
+      <div class="sheet-drag-handle"></div>
+    </div>
+
+    <!-- Drawer Sticky Top Bar -->
+    <div class="flex items-center justify-between gap-3 px-4 sm:px-6 py-3 sm:py-4 border-b border-theme shrink-0">
+      <div class="flex items-center gap-2 min-w-0">
+        <span
+          id="drawer-step-badge"
+          class="px-2 py-0.5 rounded-md font-mono-code text-xs font-semibold bg-indigo-500/15 text-indigo-400 border border-indigo-500/30 shrink-0"
+        >
+          STEP 01
+        </span>
+        <span id="drawer-category" class="text-xs font-medium text-theme-muted truncate">
+          Foundations
+        </span>
+      </div>
+
+      <div class="flex items-center gap-1.5">
+        <button
+          id="drawer-bookmark-btn"
+          type="button"
+          class="tactile-press w-10 h-10 sm:w-9 sm:h-9 rounded-lg inline-flex items-center justify-center border border-theme-strong bg-theme-subtle text-theme-secondary hover:text-amber-400 transition cursor-pointer"
+          aria-label="Bookmark this topic"
+          title="Save to study queue"
+        >
+          ☆
+        </button>
+        <button
+          id="drawer-close-btn"
+          type="button"
+          class="tactile-press w-10 h-10 sm:w-9 sm:h-9 rounded-lg inline-flex items-center justify-center border border-theme-strong bg-theme-subtle text-theme-secondary hover:text-theme-primary transition cursor-pointer"
+          aria-label="Close topic details (Escape)"
+          title="Close (Esc)"
+        >
+          ✕
+        </button>
+      </div>
+    </div>
+
+    <!-- Drawer Scrollable Body -->
+    <div id="drawer-body" class="flex-1 overflow-y-auto overscroll-contain px-4 sm:px-6 py-5 sm:py-6 space-y-5 sm:space-y-6">
+      <!-- Title, Platform & Badges -->
+      <div>
+        <h2 id="drawer-title" class="font-display font-extrabold text-2xl sm:text-3xl text-theme-primary leading-tight mb-2">
+          Topic Title
+        </h2>
+        <p id="drawer-platform" class="text-xs font-mono-code text-theme-muted mb-4">
+          Platform Name
+        </p>
+
+        <div class="flex flex-wrap items-center gap-2">
+          <span id="drawer-difficulty" class="px-2.5 py-1 rounded-lg text-xs font-semibold border">
+            Beginner
+          </span>
+          <span id="drawer-time" class="px-2.5 py-1 rounded-lg text-xs font-mono-code bg-theme-subtle border border-theme text-theme-secondary">
+            ⏱ 5 hrs
+          </span>
+          <label class="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg bg-theme-subtle border border-theme-strong text-xs font-medium text-theme-primary cursor-pointer select-none ml-auto">
+            <input id="drawer-complete-checkbox" type="checkbox" class="complete-checkbox" />
+            <span id="drawer-complete-label">Mark as Completed</span>
+          </label>
+        </div>
+      </div>
+
+      <!-- Direct Action CTA -->
+      <div class="flex items-center gap-2">
+        <a
+          id="drawer-resource-link"
+          href="#"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="tactile-press flex-1 inline-flex items-center justify-center gap-2 px-5 py-3.5 rounded-xl font-semibold text-sm bg-indigo-600 hover:bg-indigo-500 text-white shadow-lg shadow-indigo-500/20 transition"
+        >
+          <span>Open Official Free Resource</span>
+          <span aria-hidden="true">↗</span>
+        </a>
+        <button
+          id="drawer-copy-link-btn"
+          type="button"
+          class="tactile-press px-3.5 py-3.5 rounded-xl border border-theme-strong bg-theme-subtle text-theme-secondary hover:text-theme-primary transition cursor-pointer"
+          title="Copy resource link"
+          aria-label="Copy resource URL"
+        >
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15.666 3.888A2.25 2.25 0 0013.5 2.25h-3c-1.03 0-1.9.693-2.166 1.638m7.332 0c.055.194.084.4.084.612v0a.75.75 0 01-.75.75H9a.75.75 0 01-.75-.75v0c0-.212.03-.418.084-.612m7.332 0c.646.049 1.288.11 1.927.184 1.1.128 1.907 1.077 1.907 2.185V19.5a2.25 2.25 0 01-2.25 2.25H6.75A2.25 2.25 0 014.5 19.5V6.257c0-1.108.806-2.057 1.907-2.185a48.208 48.208 0 011.927-.184" />
+          </svg>
+        </button>
+      </div>
+
+      <!-- What This Topic Is & Why It Matters -->
+      <div class="space-y-3.5 reading-prose">
+        <div class="p-4 rounded-2xl bg-theme-subtle border border-theme">
+          <h3 class="text-xs font-mono-code uppercase tracking-wider text-theme-muted mb-1.5">
+            What This Topic Is
+          </h3>
+          <p id="drawer-what" class="text-sm text-theme-primary leading-relaxed"></p>
+        </div>
+
+        <div class="p-4 rounded-2xl bg-theme-subtle border border-theme">
+          <h3 class="text-xs font-mono-code uppercase tracking-wider text-theme-muted mb-1.5">
+            Why It Matters
+          </h3>
+          <p id="drawer-why" class="text-sm text-theme-primary leading-relaxed"></p>
+        </div>
+      </div>
+
+      <!-- Interactive Study Checklist (Key Concepts You'll Learn) -->
+      <div>
+        <div class="flex items-center justify-between gap-2 mb-2">
+          <h3 class="font-display font-bold text-base text-theme-primary">
+            Key Concepts You'll Learn
+          </h3>
+          <span id="drawer-concepts-progress" class="text-xs font-mono-code text-emerald-400">
+            0 / 5 mastered
+          </span>
+        </div>
+        <div class="w-full h-1.5 rounded-full bg-theme-subtle overflow-hidden mb-3">
+          <div id="drawer-concepts-bar" class="h-full rounded-full bg-emerald-500 transition-all duration-300" style="width: 0%"></div>
+        </div>
+        <ul id="drawer-concepts" class="space-y-1.5 text-sm text-theme-secondary">
+          <!-- Interactive checkable concepts populated dynamically -->
+        </ul>
+      </div>
+
+      <!-- Hands-On Mini-Project Challenge -->
+      <div class="p-4 rounded-2xl border border-amber-500/30 bg-amber-500/10">
+        <div class="flex items-center gap-2 mb-1.5">
+          <span aria-hidden="true">🛠️</span>
+          <h3 class="text-xs font-mono-code uppercase tracking-wider font-semibold text-amber-400">
+            Hands-On Mini-Project Challenge
+          </h3>
+        </div>
+        <p id="drawer-mini-project" class="text-sm text-theme-primary leading-relaxed"></p>
+      </div>
+
+      <!-- Interactive Quick Knowledge Check Quiz -->
+      <div class="p-4 rounded-2xl bg-theme-subtle border border-theme-strong">
+        <div class="flex items-center justify-between gap-2 mb-2">
+          <div class="flex items-center gap-2">
+            <span aria-hidden="true">⚡</span>
+            <h3 class="font-display font-bold text-sm text-theme-primary">
+              Quick Knowledge Check
+            </h3>
+          </div>
+          <span id="drawer-quiz-badge" class="text-[11px] font-mono-code text-theme-muted">
+            Active Recall
+          </span>
+        </div>
+        <p id="drawer-quiz-question" class="text-sm font-medium text-theme-primary leading-relaxed mb-3"></p>
+        <div id="drawer-quiz-options" class="space-y-2">
+          <!-- Populated dynamically -->
+        </div>
+        <div id="drawer-quiz-feedback" class="hidden mt-3 p-3 rounded-xl text-xs leading-relaxed border"></div>
+      </div>
+
+      <!-- Personal Notes (Saved to localStorage) -->
+      <div class="pt-2 border-t border-theme">
+        <div class="flex items-center justify-between gap-2 mb-2">
+          <label for="drawer-notes-textarea" class="font-display font-bold text-base text-theme-primary">
+            My Notes
+          </label>
+          <span id="drawer-notes-status" class="text-[11px] font-mono-code text-theme-muted">
+            Saved locally
+          </span>
+        </div>
+        <textarea
+          id="drawer-notes-textarea"
+          rows="4"
+          placeholder="Jot down key takeaways, code snippets, or questions from this resource..."
+          class="w-full rounded-xl p-3.5 bg-theme-input border border-theme-strong text-sm text-theme-primary placeholder:text-theme-muted leading-relaxed resize-y"
+        ></textarea>
+      </div>
+    </div>
+
+    <!-- Drawer Footer Navigation -->
+    <div class="px-4 sm:px-6 py-3 sm:py-3.5 border-t border-theme flex items-center justify-between gap-3 shrink-0">
+      <button
+        id="drawer-prev-btn"
+        type="button"
+        class="tactile-press inline-flex items-center gap-1.5 px-4 py-2.5 sm:py-2 rounded-xl sm:rounded-lg text-xs font-semibold border border-theme-strong bg-theme-subtle text-theme-primary hover:border-indigo-400/50 disabled:opacity-40 disabled:cursor-not-allowed transition cursor-pointer"
+      >
+        ← Previous
+      </button>
+      <span id="drawer-position" class="text-xs font-mono-code text-theme-muted">1 / 32</span>
+      <button
+        id="drawer-next-btn"
+        type="button"
+        class="tactile-press inline-flex items-center gap-1.5 px-4 py-2.5 sm:py-2 rounded-xl sm:rounded-lg text-xs font-semibold border border-theme-strong bg-theme-subtle text-theme-primary hover:border-indigo-400/50 disabled:opacity-40 disabled:cursor-not-allowed transition cursor-pointer"
+      >
+        Next →
+      </button>
+    </div>
+  </aside>
+
+  <!-- ======================================================================
+       STUDY TIMER POPOVER (Top-level viewport fixed so Phone, iPad & Desktop never clip)
+       ====================================================================== -->
+  <div
+    id="timer-popover"
+    class="timer-popover hidden fixed rounded-2xl p-4 z-50"
+    role="dialog"
+    aria-label="Focus Study Timer"
+  >
+    <div class="flex items-center justify-between gap-2 mb-3">
+      <span class="text-xs font-mono-code uppercase tracking-wider text-theme-muted">Focus Study Timer</span>
+      <div class="flex items-center gap-2">
+        <span id="timer-sessions-badge" class="text-[11px] font-mono-code text-emerald-400">0 sprints</span>
+        <button
+          id="timer-close-btn"
+          type="button"
+          class="w-7 h-7 rounded-lg inline-flex items-center justify-center border border-theme bg-theme-subtle text-theme-muted hover:text-theme-primary text-xs cursor-pointer"
+          aria-label="Close focus timer"
+        >
+          ✕
+        </button>
+      </div>
+    </div>
+
+    <div id="timer-big-display" class="font-mono-code font-bold text-3xl text-center text-theme-primary py-2.5 mb-3 rounded-xl bg-theme-subtle border border-theme">
+      25:00
+    </div>
+
+    <div class="grid grid-cols-3 gap-1.5 mb-3">
+      <button type="button" data-timer-preset="15" class="timer-preset-btn tactile-press py-2 rounded-lg text-xs font-mono-code border border-theme bg-theme-subtle text-theme-secondary hover:text-theme-primary cursor-pointer">15m</button>
+      <button type="button" data-timer-preset="25" class="timer-preset-btn tactile-press py-2 rounded-lg text-xs font-mono-code border border-indigo-500/50 bg-indigo-500/15 text-indigo-400 cursor-pointer">25m</button>
+      <button type="button" data-timer-preset="45" class="timer-preset-btn tactile-press py-2 rounded-lg text-xs font-mono-code border border-theme bg-theme-subtle text-theme-secondary hover:text-theme-primary cursor-pointer">45m</button>
+    </div>
+
+    <div class="flex items-center gap-2">
+      <button
+        id="timer-start-btn"
+        type="button"
+        class="tactile-press flex-1 py-2.5 rounded-xl text-xs font-semibold bg-indigo-600 hover:bg-indigo-500 text-white transition cursor-pointer"
+      >
+        Start Focus
+      </button>
+      <button
+        id="timer-reset-btn"
+        type="button"
+        class="tactile-press px-3.5 py-2.5 rounded-xl text-xs font-medium border border-theme-strong bg-theme-subtle text-theme-secondary hover:text-theme-primary transition cursor-pointer"
+      >
+        Reset
+      </button>
+    </div>
+  </div>
+
+  <!-- Toast Notification Stack -->
+  <div id="toast-container" class="toast-container" aria-live="polite" aria-atomic="true"></div>
+
+  <!-- Scripts -->
+  <script src="./data.js"></script>
+  <script src="./app.js"></script>
 </body>
 </html>
