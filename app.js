@@ -182,7 +182,7 @@
     emptyResetBtn: document.getElementById("empty-reset-btn"),
 
     shareRoadmapBtn: document.getElementById("share-roadmap-btn"),
-    supportLinks: document.querySelectorAll("[data-support-link]"),
+    copyEmailBtn: document.getElementById("copy-email-btn"),
 
     drawerBackdrop: document.getElementById("drawer-backdrop"),
     drawer: document.getElementById("topic-drawer"),
@@ -2527,19 +2527,18 @@
       }
     });
 
-    // Helpful notice if placeholder support link hasn't been customized yet
-    els.supportLinks.forEach((link) => {
-      link.addEventListener("click", (e) => {
-        const href = link.getAttribute("href") || "";
-        if (href.includes("YOUR_BUY_ME_A_COFFEE_OR_UPI_LINK")) {
-          e.preventDefault();
-          showToast(
-            "Placeholder link: Replace YOUR_BUY_ME_A_COFFEE_OR_UPI_LINK in index.html with your live support link.",
-            "☕"
-          );
+    // Copy Creator Email button
+    if (els.copyEmailBtn) {
+      els.copyEmailBtn.addEventListener("click", async () => {
+        const email = ROADMAP_CONFIG.creatorEmail || "RohitGupta3D@gmail.com";
+        try {
+          await navigator.clipboard.writeText(email);
+          showToast(`Copied ${email} to clipboard!`, "✉");
+        } catch {
+          showToast(`Email: ${email}`, "✉");
         }
       });
-    });
+    }
 
     // Global Keyboard Shortcuts: "/", "Escape", "← / →", and WCAG Focus Trap inside Drawer
     document.addEventListener("keydown", (e) => {
@@ -2623,16 +2622,6 @@
   // Initialize App
   // --------------------------------------------------------------------------
   function init() {
-    if (
-      typeof ROADMAP_CONFIG !== "undefined" &&
-      ROADMAP_CONFIG.supportLink &&
-      ROADMAP_CONFIG.supportLink !== "YOUR_BUY_ME_A_COFFEE_OR_UPI_LINK"
-    ) {
-      els.supportLinks.forEach((link) => {
-        link.setAttribute("href", ROADMAP_CONFIG.supportLink);
-      });
-    }
-
     syncThemeUI();
     syncReadingModeUI();
     syncViewSwitcherUI();

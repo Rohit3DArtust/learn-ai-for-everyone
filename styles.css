@@ -988,24 +988,32 @@ html.reading-mode .progress-fill {
 .border-theme { border-color: var(--border-subtle); }
 .border-theme-strong { border-color: var(--border-strong); }
 
-/* Theme-Aware Nav Coffee Button */
-.coffee-nav-btn {
-  background: rgba(245, 158, 11, 0.14);
-  border: 1px solid rgba(245, 158, 11, 0.4);
-  color: #fbbf24;
+/* Theme-Aware Nav Connect Button */
+.connect-nav-btn {
+  background: rgba(99, 102, 241, 0.16);
+  border: 1px solid rgba(129, 140, 248, 0.42);
+  color: #a5b4fc;
 }
-.coffee-nav-btn:hover {
-  background: rgba(245, 158, 11, 0.24);
+.connect-nav-btn:hover {
+  background: rgba(99, 102, 241, 0.26);
 }
-html[data-theme="light"]:not(.reading-mode) .coffee-nav-btn,
-html.reading-mode[data-reading-paper="sepia"] .coffee-nav-btn {
-  background: rgba(217, 119, 6, 0.12);
-  border-color: rgba(180, 83, 9, 0.35);
-  color: #92400e;
+html[data-theme="light"]:not(.reading-mode) .connect-nav-btn {
+  background: rgba(79, 70, 229, 0.1);
+  border-color: rgba(79, 70, 229, 0.35);
+  color: #4338ca;
 }
-html[data-theme="light"]:not(.reading-mode) .coffee-nav-btn:hover,
-html.reading-mode[data-reading-paper="sepia"] .coffee-nav-btn:hover {
-  background: rgba(217, 119, 6, 0.2);
+html[data-theme="light"]:not(.reading-mode) .connect-nav-btn:hover {
+  background: rgba(79, 70, 229, 0.18);
+}
+html.reading-mode[data-reading-paper="sepia"] .connect-nav-btn {
+  background: rgba(138, 86, 20, 0.12);
+  border-color: rgba(138, 86, 20, 0.35);
+  color: #78470e;
+}
+html.reading-mode[data-reading-paper="dark-paper"] .connect-nav-btn {
+  background: rgba(216, 168, 94, 0.14);
+  border-color: rgba(216, 168, 94, 0.38);
+  color: #e6bf7e;
 }
 
 /* Theme-Aware Resource Link Color */

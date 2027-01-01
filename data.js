@@ -5,8 +5,7 @@
  * ============================================================================
  *
  * HOW TO CUSTOMIZE THIS FILE:
- * 1. To update your Buy Me a Coffee / Razorpay / UPI link, update `supportLink`
- *    below AND the `href` in `index.html` (search for YOUR_BUY_ME_A_COFFEE_OR_UPI_LINK).
+ * 1. To update your contact email, edit `creatorEmail` below and the `mailto:` links in `index.html`.
  * 2. To add a new resource, append an object to `ROADMAP_TOPICS` following the
  *    same structure. Category counts, mastery bars, and totals update automatically.
  */
@@ -15,8 +14,6 @@ const ROADMAP_CONFIG = {
   appTitle: "Learn AI for Free — The Complete Roadmap",
   creatorName: "Rohit Gupta",
   creatorEmail: "RohitGupta3D@gmail.com",
-  // Replace with your real Buy Me a Coffee, Razorpay, or UPI payment link
-  supportLink: "YOUR_BUY_ME_A_COFFEE_OR_UPI_LINK",
 };
 
 const ROADMAP_CATEGORIES = [
